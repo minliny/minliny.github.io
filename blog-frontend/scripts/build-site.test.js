@@ -373,7 +373,7 @@ Quoted heading body.
   assert.match(cssOut, /--code-bg:/);
   assert.match(cssOut, /--ink-color:/);
   assert.doesNotMatch(cssOut, /backdrop-filter/);
-  assert.doesNotMatch(cssOut, /mix-blend-mode:(?!normal\b)/);
+  assert.doesNotMatch(cssOut, /mix-blend-mode/);
   assert.match(cssOut, /--syntax-keyword:#9e3b24/);
   assert.match(cssOut, /::selection/);
   assert.match(cssOut, /text-wrap:balance/);
@@ -391,11 +391,7 @@ Quoted heading body.
   assert.match(cssOut, /--article-w:980px/);
   assert.match(cssOut, /mask-image:linear-gradient\(to left/);
   assert.match(cssOut, /html\.theme-booting \*:not\(\.ink-layer\)/);
-  assert.match(cssOut, /::view-transition-old\(mode-indicator\),::view-transition-old\(ink-bamboo\)\{display:none\}/);
-  assert.match(cssOut, /::view-transition\{background:var\(--bg\)\}/);
-  assert.doesNotMatch(cssOut, /vtFadeOut/);
-  assert.match(cssOut, /::view-transition-old\(root\)\{animation:none;mix-blend-mode:normal\}/);
-  assert.match(cssOut, /vtFadeIn/);
+  assert.doesNotMatch(cssOut, /@view-transition/);
   assert.match(cssOut, /\.post-toc-rail/);
   assert.match(cssOut, /\.post-toc-rail-list\{[^}]*list-style:none/);
   assert.doesNotMatch(cssOut, /bamboo-ring/);
