@@ -22,8 +22,25 @@
   --syntax-string: #3d6b59;
   --syntax-number: #8c5a18;
   --syntax-title: #2f5578;
+  --raised: #f7f3ee;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-slow: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 字体分工：宋体承担正文与中文 UI；等宽只用于日期数字、标签、代码 */
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --font-mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", "Noto Sans SC", monospace;
+
+  /* 字号尺度：最小 12px */
+  --fs-micro: 12px;
+  --fs-small: 13px;
+  --fs-ui: 14px;
+
+  /* 圆角两档：方形元素 / 胶囊 */
+  --radius: 4px;
+  --radius-pill: 999px;
+
+  /* 版心宽度：供墨竹层计算右侧留白 */
+  --content-w: 780px;
 }
 
 /* html/body.day: 日间墨竹 — 与 :root 同色，仅作 CSS 选择器钩子 */
@@ -33,7 +50,7 @@ html.night,
 html.night-pure,
 body.night,
 body.night-pure {
-  --bg: #0a0a0a;
+  --bg: #0f0d0c;
   --text: #d0cac4;
   --mid: #a39b93;
   --line: #2a2623;
@@ -42,6 +59,7 @@ body.night-pure {
   --surface: #141210;
   --code-bg: #1c1917;
   --surface-strong: rgba(20, 18, 16, 0.94);
+  --raised: #1c1917;
   --ink-color: #cfc9c1;
   --syntax-comment: #837c75;
   --syntax-keyword: #e07a5f;
@@ -86,7 +104,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 16px;
   font-weight: 400;
   line-height: 1.85;
@@ -167,7 +185,7 @@ summary:focus-visible {
   top: 0;
   right: 0;
   width: min(560px, 72vw);
-  height: min(720px, 92vh);
+  height: 100vh;
   pointer-events: none;
   z-index: 1;
   opacity: 0;
@@ -177,6 +195,12 @@ summary:focus-visible {
   transform-origin: 100% 0%;
   contain: layout style;
   transition: opacity 600ms var(--ease);
+  /* 只在版心右侧留白里保持浓墨，向正文方向渐隐，避免压字与卡片硬切 */
+  --gutter: max(0px, calc((100vw - var(--content-w)) / 2));
+  --ink-solid: max(72px, calc(var(--gutter) - 140px));
+  --ink-fade: max(200px, calc(var(--gutter) - 8px));
+  -webkit-mask-image: linear-gradient(to left, #000 var(--ink-solid), transparent var(--ink-fade));
+  mask-image: linear-gradient(to left, #000 var(--ink-solid), transparent var(--ink-fade));
 }
 
 .ink-layer {
@@ -311,6 +335,10 @@ html.is-hidden .ink-layer {
   body.night #leaves-overlay {
     --overlay-scale: 0.92;
   }
+  #leaves-overlay {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
   .ink-far { display: none; }
 }
 
@@ -357,16 +385,16 @@ html.is-hidden .ink-layer {
 ======================================== */
 
 .page {
-  max-width: 780px;
+  max-width: var(--content-w);
   margin: 0 auto;
   padding: 40px 40px 80px;
   position: relative;
   z-index: 2;
 }
 
-body[data-page="post"] .page,
-body[data-page="about"] .page {
-  max-width: 880px;
+body[data-page="post"],
+body[data-page="about"] {
+  --content-w: 880px;
 }
 
 /* ========================================
@@ -395,9 +423,9 @@ body[data-page="about"] .page {
 
 .logo {
   display: inline-block;
-  font-size: clamp(38px, 6.5vw, 64px);
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: clamp(36px, 5.6vw, 56px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
   line-height: 1.05;
   color: var(--text);
   text-decoration: none;
@@ -463,7 +491,7 @@ body[data-page="about"] .page {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -477,8 +505,7 @@ body[data-page="about"] .page {
 }
 
 .group-count {
-  opacity: 0.7;
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-variant-numeric: tabular-nums;
 }
 
@@ -503,7 +530,7 @@ body[data-page="about"] .page {
 
 .grouped-entries {
   display: grid;
-  gap: 34px;
+  gap: 44px;
 }
 
 .post-group {
@@ -512,13 +539,13 @@ body[data-page="about"] .page {
 }
 
 .group-title {
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
   font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mid);
-  margin-bottom: 8px;
+  margin-bottom: 2px;
 }
 
 .group-list {
@@ -534,11 +561,16 @@ body[data-page="about"] .page {
   border-bottom: none;
 }
 
+/* 分组标签应紧贴自己的内容，而不是悬在两组之间 */
+.group-list .entry:first-child .entry-link {
+  padding-top: 12px;
+}
+
 .entry-link {
   display: block;
   padding: 22px 14px;
   margin: 0 -14px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   transition: background 200ms var(--ease);
 }
 
@@ -570,18 +602,17 @@ body[data-page="about"] .page {
 
 .entry-meta {
   display: block;
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
   color: var(--mid);
 }
 
 .entry-tags {
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
   color: var(--mid);
-  opacity: 0.85;
 }
 
 .entry-excerpt {
@@ -626,7 +657,7 @@ body[data-page="about"] .page {
   color: var(--text);
   background: color-mix(in srgb, var(--surface) 72%, var(--bg));
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--radius);
   outline: none;
   transition: border-color 200ms var(--ease), background 200ms var(--ease);
 }
@@ -688,8 +719,8 @@ body[data-page="about"] .page {
   border-radius: 999px;
   background: transparent;
   color: var(--mid);
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
   letter-spacing: 0.03em;
   cursor: pointer;
   transition: color 180ms var(--ease), border-color 180ms var(--ease), background 180ms var(--ease);
@@ -707,14 +738,13 @@ body[data-page="about"] .page {
 }
 
 .tag-chip-count {
-  opacity: 0.7;
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-variant-numeric: tabular-nums;
 }
 
 .filter-status {
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-small);
   color: var(--mid);
 }
 
@@ -734,11 +764,11 @@ body[data-page="about"] .page {
 .filter-reset-btn {
   padding: 6px 12px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-small);
   cursor: pointer;
   transition: border-color 180ms var(--ease), color 180ms var(--ease);
 }
@@ -755,7 +785,7 @@ body[data-page="about"] .page {
 .post-shell {
   background: color-mix(in srgb, var(--surface) 90%, var(--bg));
   border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
-  border-radius: 6px;
+  border-radius: var(--radius);
   box-shadow: 0 2px 10px rgba(41, 37, 36, 0.04);
   padding: 32px 34px 40px;
   margin-bottom: 0;
@@ -783,9 +813,9 @@ body.night-pure .post-shell {
 }
 
 .post-back {
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-serif);
+  font-size: var(--fs-small);
+  letter-spacing: 0;
   color: var(--mid);
   text-decoration: none;
   display: inline-block;
@@ -821,15 +851,20 @@ body.night-pure .post-shell {
   margin-bottom: 14px;
 }
 
+/* 关于页没有 meta 栏，标题下方需要自己的呼吸空间 */
+.about-content .post-title {
+  margin-bottom: 26px;
+}
+
 .post-meta-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   color: var(--mid);
   margin-bottom: 30px;
 }
@@ -839,20 +874,23 @@ body.night-pure .post-shell {
 }
 
 .post-group-badge {
-  padding: 2px 8px;
+  padding: 1px 9px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: var(--bg);
-  font-size: 10px;
+  background: var(--raised);
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  font-family: var(--font-mono);
+  line-height: 1.5;
 }
 
 .post-tags {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 6px 10px;
-  opacity: 0.88;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
 }
 
 .post-tag-link {
@@ -867,9 +905,9 @@ body.night-pure .post-shell {
 .post-toc {
   margin: 0 0 28px;
   padding: 12px 16px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  background: var(--raised);
+  border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  border-radius: var(--radius);
 }
 
 .post-toc-title {
@@ -878,9 +916,9 @@ body.night-pure .post-shell {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-serif);
+  font-size: var(--fs-small);
+  letter-spacing: 0;
   color: var(--mid);
   user-select: none;
 }
@@ -911,7 +949,7 @@ body.night-pure .post-shell {
 
 .post-toc-level-3 {
   margin-left: 14px;
-  font-size: 12.5px;
+  font-size: var(--fs-small);
   color: var(--mid);
 }
 
@@ -933,9 +971,9 @@ body.night-pure .post-shell {
 }
 
 .post-toc-rail-title {
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-serif);
+  font-size: var(--fs-small);
+  letter-spacing: 0;
   color: var(--mid);
   margin-bottom: 10px;
 }
@@ -951,7 +989,7 @@ body.night-pure .post-shell {
 
 .post-toc-rail-list .post-toc-level-3 {
   margin-left: 10px;
-  font-size: 12.5px;
+  font-size: var(--fs-small);
   color: var(--mid);
 }
 
@@ -959,7 +997,7 @@ body.night-pure .post-shell {
   display: block;
   padding: 2px 6px;
   margin-left: -6px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   color: var(--text);
   transition: color 180ms var(--ease), background 180ms var(--ease);
 }
@@ -1034,9 +1072,9 @@ body.night-pure .post-shell {
 
 .post-content blockquote {
   border-left: 2px solid var(--accent);
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  background: var(--raised);
   padding: 12px 18px;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
   color: var(--mid);
   font-size: 15px;
   margin: 1.8em 0;
@@ -1047,19 +1085,18 @@ body.night-pure .post-shell {
 }
 
 .post-content code {
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
   background: var(--code-bg);
-  color: var(--accent);
-  padding: 2px 6px;
-  border-radius: 3px;
-  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 1px 5px;
+  border-radius: var(--radius);
 }
 
 .post-content pre {
   background: var(--code-bg);
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: var(--radius);
   padding: 20px 24px;
   overflow-x: auto;
   margin: 1.8em 0;
@@ -1076,12 +1113,11 @@ body.night-pure .post-shell {
   position: absolute;
   top: 10px;
   left: 16px;
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--mid);
-  opacity: 0.72;
   pointer-events: none;
 }
 
@@ -1100,8 +1136,8 @@ body.night-pure .post-shell {
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface-strong) 92%, transparent);
   color: var(--mid);
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 5px 8px;
@@ -1162,7 +1198,7 @@ body.night-pure .post-shell {
 .post-content img {
   max-width: 100%;
   height: auto;
-  border-radius: 2px;
+  border-radius: var(--radius);
   display: block;
   margin: 1.8em 0;
 }
@@ -1173,7 +1209,7 @@ body.night-pure .post-shell {
   max-height: 440px;
   object-fit: cover;
   margin: 8px 0 32px;
-  border-radius: 2px;
+  border-radius: var(--radius);
 }
 
 .table-wrap {
@@ -1208,9 +1244,9 @@ body.night-pure .post-shell {
 .post-content .math-block {
   margin: 1.8em 0;
   padding: 14px 18px;
-  background: color-mix(in srgb, var(--bg) 72%, var(--surface));
+  background: var(--raised);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--radius);
   overflow-x: auto;
 }
 
@@ -1251,8 +1287,8 @@ body.night-pure .post-shell {
   gap: 4px;
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--bg);
+  border-radius: var(--radius);
+  background: var(--raised);
   transition: border-color 200ms var(--ease), color 200ms var(--ease);
 }
 
@@ -1265,9 +1301,9 @@ body.night-pure .post-shell {
 }
 
 .post-pager-dir {
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-serif);
+  font-size: var(--fs-micro);
+  letter-spacing: 0;
   color: var(--mid);
 }
 
@@ -1288,8 +1324,8 @@ body.night-pure .post-shell {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-small);
   color: var(--mid);
 }
 
@@ -1309,11 +1345,10 @@ body.night-pure .post-shell {
 }
 
 .footer-label {
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-serif);
+  font-size: var(--fs-small);
+  letter-spacing: 0.04em;
   color: var(--mid);
-  opacity: 0.8;
   margin-bottom: 10px;
 }
 
@@ -1454,7 +1489,7 @@ body.night-pure .post-shell {
   stroke-linejoin: round;
 }
 
-.mode-btn-tone .theme-icon-sun { display: block; color: #b08040; }
+.mode-btn-tone .theme-icon-sun { display: block; color: var(--syntax-number); }
 .mode-btn-tone .theme-icon-moon { display: none; }
 
 html.night .mode-btn-tone .theme-icon-sun,
@@ -1469,7 +1504,7 @@ html.night-pure .mode-btn-tone .theme-icon-moon,
 body.night .mode-btn-tone .theme-icon-moon,
 body.night-pure .mode-btn-tone .theme-icon-moon {
   display: block;
-  color: #9ab8cc;
+  color: #d9c7a3;
 }
 
 /* ══ 悬停微动效（仅精确指针设备） ══ */
@@ -1578,7 +1613,7 @@ body.night-pure .mode-btn::after {
 
 .loading {
   color: var(--mid);
-  font-family: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   padding: 40px 0;
   opacity: 0.6;
@@ -1593,14 +1628,14 @@ body.night-pure .mode-btn::after {
 @media (min-width: 1440px) {
   body {
     font-size: 16.5px;
+    --content-w: 840px;
+  }
+  body[data-page="post"],
+  body[data-page="about"] {
+    --content-w: 960px;
   }
   .page {
-    max-width: 840px;
     padding: 44px 44px 88px;
-  }
-  body[data-page="post"] .page,
-  body[data-page="about"] .page {
-    max-width: 960px;
   }
   .entry-title {
     font-size: 30px;
@@ -1626,63 +1661,92 @@ body.night-pure .mode-btn::after {
   .footer {
     margin-top: 56px;
   }
-}
 
-/* ── 超宽屏（≥1600px）：C2 左栏 Sticky 目录 + 940px 正文卡片 + 66px 右配重 ── */
-@media (min-width: 1600px) {
-  body[data-page="home"] .page {
-    max-width: 860px;
-  }
-  body[data-page="post"] .post-content p,
-  body[data-page="post"] .post-content li {
-    font-size: 17px;
-    line-height: 1.9;
+  /* 三轨对称布局：左目录 / 正文 / 右侧等宽留白（墨竹画布）。
+     正文永远居中于视口，顶部导航与页脚落在正文轨道上，与卡片左右对齐。 */
+  body[data-page="post"][data-has-toc="true"] {
+    --toc-w: 220px;
+    --article-w: 840px;
+    --rail-gap: 40px;
+    --content-w: var(--article-w);
   }
   body[data-page="post"][data-has-toc="true"] .page {
-    max-width: 1360px;
-    padding: 44px 40px 88px;
+    max-width: calc(var(--toc-w) * 2 + var(--article-w) + var(--rail-gap) * 2 + 64px);
+    padding: 44px 32px 88px;
+    display: grid;
+    grid-template-columns: var(--toc-w) minmax(0, var(--article-w)) var(--toc-w);
+    column-gap: var(--rail-gap);
   }
-  body[data-page="post"][data-has-toc="true"] .post-shell {
-    padding: 34px 36px 42px;
+  body[data-page="post"][data-has-toc="true"] .page > * {
+    grid-column: 2;
+  }
+  body[data-page="post"][data-has-toc="true"] .page > main {
+    grid-column: 1 / -1;
   }
   .post-layout.has-toc {
     display: grid;
-    grid-template-columns: 230px minmax(0, 940px) 22px;
-    column-gap: 44px;
+    grid-template-columns: var(--toc-w) minmax(0, var(--article-w)) var(--toc-w);
+    column-gap: var(--rail-gap);
     align-items: start;
+  }
+  .post-layout.has-toc > article {
+    grid-column: 2;
+    grid-row: 1;
   }
   .post-layout.has-toc .post-toc {
     display: none;
   }
   .post-layout.has-toc .post-toc-rail {
     display: block;
+    grid-column: 1;
+    grid-row: 1;
     position: sticky;
     top: 32px;
     max-height: calc(100vh - 64px);
     overflow-y: auto;
-    padding: 16px 16px 18px;
-    background: color-mix(in srgb, var(--surface) 78%, var(--bg));
-    border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
-    border-radius: 6px;
+    padding: 4px 0 4px 14px;
+    border-left: 1px solid var(--line);
     scrollbar-width: thin;
   }
 }
 
-/* ── 1K/2K/4K 宽屏（≥1920px）：C2 三轨对称宽屏（左目录 240 + 正文卡片 980 + 右配重护竹 164）── */
-@media (min-width: 1920px) {
-  body[data-page="home"] .page {
-    max-width: 900px;
+/* ── 超宽屏（≥1600px） ── */
+@media (min-width: 1600px) {
+  body[data-page="home"] {
+    --content-w: 860px;
+  }
+  body[data-page="post"] .post-content p,
+  body[data-page="post"] .post-content li {
+    font-size: 17px;
+    line-height: 1.9;
+  }
+  body[data-page="post"][data-has-toc="true"] {
+    --toc-w: 240px;
+    --article-w: 900px;
+    --rail-gap: 48px;
   }
   body[data-page="post"][data-has-toc="true"] .page {
-    max-width: 1560px;
+    padding: 44px 40px 88px;
+  }
+  body[data-page="post"][data-has-toc="true"] .post-shell {
+    padding: 34px 40px 42px;
+  }
+}
+
+/* ── 1K/2K/4K 宽屏（≥1920px） ── */
+@media (min-width: 1920px) {
+  body[data-page="home"] {
+    --content-w: 900px;
+  }
+  body[data-page="post"][data-has-toc="true"] {
+    --article-w: 980px;
+    --rail-gap: 56px;
+  }
+  body[data-page="post"][data-has-toc="true"] .page {
     padding: 48px 40px 88px;
   }
   body[data-page="post"][data-has-toc="true"] .post-shell {
-    padding: 36px 40px 44px;
-  }
-  .post-layout.has-toc {
-    grid-template-columns: 240px minmax(0, 980px) 164px;
-    column-gap: 48px;
+    padding: 38px 44px 46px;
   }
 }
 

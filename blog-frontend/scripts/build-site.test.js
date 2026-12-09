@@ -376,10 +376,11 @@ Quoted heading body.
   assert.match(cssOut, /\.mode-btn-tone/);
   assert.match(cssOut, /scroll-behavior:auto/);
   assert.doesNotMatch(cssOut, /entryFadeIn/);
-  assert.match(cssOut, /max-width:880px/);
-  assert.match(cssOut, /max-width:960px/);
-  assert.match(cssOut, /max-width:1360px/);
-  assert.match(cssOut, /max-width:1560px/);
+  assert.match(cssOut, /--content-w:880px/);
+  assert.match(cssOut, /--content-w:960px/);
+  assert.match(cssOut, /--article-w:840px/);
+  assert.match(cssOut, /--article-w:980px/);
+  assert.match(cssOut, /mask-image:linear-gradient\(to left/);
   assert.match(cssOut, /\.post-toc-rail/);
   assert.doesNotMatch(cssOut, /bamboo-ring/);
 });
