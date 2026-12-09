@@ -6,7 +6,7 @@
 :root {
   /* Day 日间色调（默认） */
   --bg: #f5f0eb;
-  --text: #292524;
+  --text: #221e1b;
   --mid: #6f6863;
   --line: #d6d3d1;
   --accent: #c2410c;
@@ -100,6 +100,12 @@ html {
   color: var(--text);
   font-size: 16px;
   scroll-behavior: auto;
+}
+
+/* 日间深字浅底：保留 macOS 默认渲染（带轻微笔画加粗），文字更实；
+   灰阶抗锯齿只用于夜间浅字深底，避免发胖 */
+html.night,
+html.night-pure {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1701,7 +1707,7 @@ body.night-pure .mode-btn::after {
   }
   .post-content p,
   .post-content li {
-    font-size: 16.5px;
+    font-size: 17px;
     line-height: 1.9;
   }
   .post-content h1 { font-size: 30px; }
