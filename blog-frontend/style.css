@@ -875,17 +875,28 @@ body.night-pure .post-shell {
   margin-bottom: 26px;
 }
 
+/* 文章元信息：一行同字体，以间隔点分隔，底部细线收束标题区 */
 .post-meta-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
+  align-items: baseline;
+  row-gap: 4px;
   font-family: var(--font-serif);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
+  line-height: 1.7;
   color: var(--mid);
   margin-bottom: 30px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.post-meta-bar > * + *::before {
+  content: "·";
+  display: inline-block;
+  margin: 0 0.7em;
+  color: color-mix(in srgb, var(--mid) 55%, transparent);
 }
 
 .post-meta {
@@ -893,21 +904,17 @@ body.night-pure .post-shell {
 }
 
 .post-group-badge {
-  padding: 1px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--raised);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.1em;
-  line-height: 1.5;
+  color: var(--text);
 }
 
 .post-tags {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
+  align-items: baseline;
+}
+
+.post-tag-link + .post-tag-link {
+  margin-left: 0.8em;
 }
 
 .post-tag-link {
