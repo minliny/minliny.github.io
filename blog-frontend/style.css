@@ -1406,7 +1406,7 @@ body.night-pure .post-shell {
   transition: border-color 600ms var(--ease);
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 56px;
+  gap: 8px 48px;
 }
 
 .footer-label {
@@ -1414,7 +1414,15 @@ body.night-pure .post-shell {
   font-size: var(--fs-small);
   letter-spacing: 0.04em;
   color: var(--mid);
-  margin-bottom: 6px;
+  margin-bottom: 0;
+}
+
+/* 每组「标签 + 链接」同处一行；窄屏时按组换行，而不是把标签和链接拆成上下两行 */
+.footer-group {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  line-height: 1.7;
 }
 
 .links-connect {
@@ -1426,7 +1434,7 @@ body.night-pure .post-shell {
 .links-connect a {
   font-size: 13px;
   line-height: 1.7;
-  color: var(--mid);
+  color: var(--text);
   text-decoration: none;
   transition: color 200ms var(--ease);
 }
