@@ -28,6 +28,8 @@
 
   /* 字体分工：宋体承担正文与中文 UI；等宽只用于日期数字、标签、代码 */
   --font-serif: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  /* 小字号 UI 文字用无衬线：宋体横画细，13px 以下容易发虚 */
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", "Noto Sans SC", monospace;
 
   /* 字号尺度：最小 12px */
@@ -462,6 +464,7 @@ body[data-page="about"] {
   gap: 20px;
   font-size: 14px;
   color: var(--mid);
+  font-family: var(--font-ui);
 }
 
 .site-nav a {
@@ -516,6 +519,7 @@ body[data-page="about"] {
   color: var(--mid);
   padding: 2px 0;
   transition: color 200ms var(--ease);
+  font-family: var(--font-ui);
 }
 
 .group-nav a:hover {
@@ -559,9 +563,10 @@ body[data-page="about"] {
 .group-title {
   font-size: var(--fs-small);
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.12em;
   color: var(--mid);
   margin-bottom: 2px;
+  font-family: var(--font-ui);
 }
 
 .group-list {
@@ -618,7 +623,7 @@ body[data-page="about"] {
 
 .entry-meta {
   display: block;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -626,13 +631,13 @@ body[data-page="about"] {
 }
 
 .entry-tags {
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
   color: var(--mid);
 }
 
 .entry-excerpt {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.75;
   text-wrap: pretty;
   font-feature-settings: "kern" 1;
@@ -647,6 +652,7 @@ body[data-page="about"] {
   padding: 48px 0 24px;
   color: var(--mid);
   font-size: 14px;
+  font-family: var(--font-ui);
 }
 
 /* ========================================
@@ -668,7 +674,7 @@ body[data-page="about"] {
 .post-search-input {
   width: 100%;
   padding: 9px 36px 9px 12px;
-  font-family: inherit;
+  font-family: var(--font-ui);
   font-size: 14px;
   color: var(--text);
   background: color-mix(in srgb, var(--surface) 72%, var(--bg));
@@ -735,9 +741,8 @@ body[data-page="about"] {
   border-radius: 999px;
   background: transparent;
   color: var(--mid);
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.03em;
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
   cursor: pointer;
   transition: color 180ms var(--ease), border-color 180ms var(--ease), background 180ms var(--ease);
 }
@@ -759,7 +764,7 @@ body[data-page="about"] {
 }
 
 .filter-status {
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-small);
   color: var(--mid);
 }
@@ -771,6 +776,7 @@ body[data-page="about"] {
   display: grid;
   justify-items: start;
   gap: 12px;
+  font-family: var(--font-ui);
 }
 
 .filter-empty[hidden] {
@@ -783,7 +789,7 @@ body[data-page="about"] {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-small);
   cursor: pointer;
   transition: border-color 180ms var(--ease), color 180ms var(--ease);
@@ -832,7 +838,7 @@ body.night-pure .post-shell {
 }
 
 .post-back {
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-small);
   letter-spacing: 0;
   color: var(--mid);
@@ -881,7 +887,7 @@ body.night-pure .post-shell {
   flex-wrap: wrap;
   align-items: baseline;
   row-gap: 4px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -906,9 +912,10 @@ body.night-pure .post-shell {
 /* 分类：标题上方的栏目小字，交代「这篇属于哪一栏」 */
 .post-kicker {
   font-size: var(--fs-small);
-  letter-spacing: 0.24em;
+  letter-spacing: 0.16em;
   color: var(--accent);
   margin-bottom: 10px;
+  font-family: var(--font-ui);
 }
 
 /* 文末标签：读完后去看相关文章的入口，与首页标签筛选同一种胶囊样式 */
@@ -926,7 +933,7 @@ body.night-pure .post-shell {
   display: inline-flex;
   align-items: center;
   height: 26px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-small);
   line-height: 1;
 }
@@ -963,7 +970,7 @@ body.night-pure .post-shell {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-small);
   letter-spacing: 0;
   color: var(--mid);
@@ -992,6 +999,7 @@ body.night-pure .post-shell {
   gap: 5px;
   font-size: 13px;
   line-height: 1.6;
+  font-family: var(--font-ui);
 }
 
 .post-toc-level-3 {
@@ -1018,7 +1026,7 @@ body.night-pure .post-shell {
 }
 
 .post-toc-rail-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-small);
   letter-spacing: 0;
   color: var(--mid);
@@ -1032,6 +1040,7 @@ body.night-pure .post-shell {
   gap: 6px;
   font-size: 13px;
   line-height: 1.55;
+  font-family: var(--font-ui);
 }
 
 .post-toc-rail-list .post-toc-level-3 {
@@ -1171,7 +1180,7 @@ body.night-pure .post-shell {
   top: 10px;
   left: 16px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--mid);
@@ -1194,7 +1203,7 @@ body.night-pure .post-shell {
   background: color-mix(in srgb, var(--surface-strong) 92%, transparent);
   color: var(--mid);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 5px 8px;
@@ -1363,14 +1372,14 @@ body.night-pure .post-shell {
 }
 
 .post-pager-dir {
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-micro);
   letter-spacing: 0;
   color: var(--mid);
 }
 
 .post-pager-name {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text);
   line-height: 1.45;
@@ -1386,7 +1395,7 @@ body.night-pure .post-shell {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: var(--fs-small);
   color: var(--mid);
 }
@@ -1411,6 +1420,7 @@ body.night-pure .post-shell {
   gap: 8px 32px;
   font-size: var(--fs-ui);
   line-height: 1.7;
+  font-family: var(--font-ui);
 }
 
 /* 左：站点署名（纯信息） */
@@ -1629,8 +1639,8 @@ body.night-pure .mode-btn-tone .theme-icon-moon {
   padding: 6px 10px;
   border-radius: 6px;
   white-space: nowrap;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  font-size: 12.5px;
+  font-family: var(--font-ui);
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.02em;
@@ -1715,7 +1725,7 @@ body.night-pure .mode-btn::after {
 /* ── 宽屏（≥1440px）：同步放大分体版心与字号 ── */
 @media (min-width: 1440px) {
   body {
-    font-size: 16.5px;
+    font-size: 16px;
     --content-w: 840px;
   }
   body[data-page="post"],
@@ -1884,7 +1894,7 @@ body.night-pure .mode-btn::after {
 /* ── 手机（480~767px）：单列、加大行高、减字号、避开右上胶囊 ── */
 @media (max-width: 767px) {
   body {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.85;
   }
   .page {
@@ -1894,7 +1904,7 @@ body.night-pure .mode-btn::after {
     padding-top: 0;
   }
   .bio {
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.85;
   }
   .divider {
@@ -1913,7 +1923,7 @@ body.night-pure .mode-btn::after {
     margin-bottom: 6px;
   }
   .entry-excerpt {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.7;
   }
   .subpage-nav {
