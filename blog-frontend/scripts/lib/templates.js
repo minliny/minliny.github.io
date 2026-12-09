@@ -161,10 +161,10 @@ function renderPostPager(prevArticle, nextArticle, rootPrefix) {
     ? `<div class="post-pager-neighbors">
         ${prevArticle
           ? `<a class="post-pager-card post-pager-prev" href="../${escapeHtml(prevArticle.slug)}/"><span class="post-pager-dir">← 较新一篇</span><span class="post-pager-name">${escapeHtml(prevArticle.title)}</span></a>`
-          : '<span></span>'}
+          : ''}
         ${nextArticle
           ? `<a class="post-pager-card post-pager-next" href="../${escapeHtml(nextArticle.slug)}/"><span class="post-pager-dir">较早一篇 →</span><span class="post-pager-name">${escapeHtml(nextArticle.title)}</span></a>`
-          : '<span></span>'}
+          : ''}
       </div>`
     : '';
   return `<nav class="post-pager" aria-label="文章导航">

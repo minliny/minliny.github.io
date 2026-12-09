@@ -41,6 +41,9 @@
 
   /* 版心宽度：供墨竹层计算右侧留白 */
   --content-w: 780px;
+
+  /* 阅读栏宽度 */
+  --measure: 43em;
 }
 
 /* html/body.day: 日间墨竹 — 与 :root 同色，仅作 CSS 选择器钩子 */
@@ -798,7 +801,10 @@ body[data-page="about"] {
   border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
   border-radius: var(--radius);
   box-shadow: 0 2px 10px rgba(41, 37, 36, 0.04);
-  padding: 32px 34px 40px;
+  padding-block: 32px 40px;
+  --shell-pad-x: 34px;
+  /* 行宽控制：正文、标题与 meta 共用一条居中的阅读栏，约 40 个汉字一行 */
+  padding-inline: max(var(--shell-pad-x), calc((100% - var(--measure)) / 2));
   margin-bottom: 0;
   transition: background 600ms var(--ease), border-color 600ms var(--ease);
 }
@@ -1030,6 +1036,16 @@ body.night-pure .post-shell {
 .post-content {
   color: var(--text);
   overflow-wrap: break-word;
+}
+
+/* 中西文之间自动加细间距、压缩相邻全角标点（不支持的浏览器保持原样） */
+.post-content,
+.post-title,
+.entry-title,
+.entry-excerpt,
+.bio {
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
 }
 
 .post-content h1,
@@ -1309,6 +1325,11 @@ body.night-pure .post-shell {
 
 .post-pager-next {
   text-align: right;
+}
+
+/* 只有一侧相邻文章时撑满整行，避免半边留空 */
+.post-pager-card:only-child {
+  grid-column: 1 / -1;
 }
 
 .post-pager-dir {
@@ -1740,7 +1761,8 @@ body.night-pure .mode-btn::after {
     padding: 44px 40px 88px;
   }
   body[data-page="post"][data-has-toc="true"] .post-shell {
-    padding: 34px 40px 42px;
+    padding-block: 34px 42px;
+    --shell-pad-x: 40px;
   }
 }
 
@@ -1757,7 +1779,8 @@ body.night-pure .mode-btn::after {
     padding: 48px 40px 88px;
   }
   body[data-page="post"][data-has-toc="true"] .post-shell {
-    padding: 38px 44px 46px;
+    padding-block: 38px 46px;
+    --shell-pad-x: 44px;
   }
 }
 
@@ -1789,7 +1812,8 @@ body.night-pure .mode-btn::after {
     margin-bottom: 24px;
   }
   .post-shell {
-    padding: 26px 26px 34px;
+    padding-block: 26px 34px;
+    --shell-pad-x: 26px;
   }
   .post-content h1 { font-size: 25px; }
   .post-content h2 { font-size: 20px; }
@@ -1855,7 +1879,8 @@ body.night-pure .mode-btn::after {
     margin-bottom: 22px;
   }
   .post-shell {
-    padding: 20px 18px 28px;
+    padding-block: 20px 28px;
+    --shell-pad-x: 18px;
   }
   .post-content p {
     line-height: 1.9;
@@ -1925,7 +1950,8 @@ body.night-pure .mode-btn::after {
     line-height: 1.4;
   }
   .post-shell {
-    padding: 16px 14px 24px;
+    padding-block: 16px 24px;
+    --shell-pad-x: 14px;
   }
   .post-content h1 { font-size: 20px; }
   .post-content h2 { font-size: 17px; }
@@ -1965,5 +1991,49 @@ body.night-pure .mode-btn::after {
   .bamboo-icon {
     width: 14px;
     height: 18px;
+  }
+}
+
+/* ========================================
+   View Transitions — 跨页淡入淡出 + 标题衔接
+   （不支持的浏览器直接跳转；减少动画偏好下关闭）
+======================================== */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease);
+}
+
+::view-transition-group(post-title) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-slow);
+}
+
+body[data-page="post"] .post-title {
+  view-transition-name: post-title;
+}
+
+/* 固定层不参与根快照的淡化，避免切页时闪烁 */
+.mode-indicator {
+  view-transition-name: mode-indicator;
+}
+
+#leaves-overlay {
+  view-transition-name: ink-bamboo;
+}
+
+::view-transition-group(mode-indicator),
+::view-transition-group(ink-bamboo) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
   }
 }
