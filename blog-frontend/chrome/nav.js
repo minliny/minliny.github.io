@@ -12,57 +12,9 @@
       return;
     }
 
-    // 有导航行的页面：按钮在导航行里占位，但以 fixed 定位钉在这个位置上，
-    // 滚动时位置始终不变——顶部看是导航的一部分，阅读途中也随时可点。
-    const host = document.querySelector('.site-nav, .subpage-nav');
-    if (host) {
-      host.insertAdjacentHTML('beforeend', modeMarkup);
-      const indicator = host.querySelector('.mode-indicator');
-      if (indicator) pinToSlot(indicator);
-      return;
-    }
-
+    // 所有页面共用同一个固定位置（见 style.css 的 .mode-indicator），
+    // 首页与文章页之间、滚动前后都不移动。
     document.body.insertAdjacentHTML('afterbegin', modeMarkup);
-  }
-
-  function pinToSlot(indicator) {
-    const slot = document.createElement('span');
-    slot.className = 'mode-indicator-slot';
-    slot.setAttribute('aria-hidden', 'true');
-    indicator.before(slot);
-    indicator.classList.add('is-pinned');
-
-    const OUTSIDE_GAP = 16;
-    const row = slot.parentElement;
-
-    // 版心右侧留白放得下时，整体移到版心外侧（不压正文）；放不下时（窄屏）留在导航行占位里
-    const place = () => {
-      const width = indicator.offsetWidth;
-      const height = indicator.offsetHeight;
-      slot.style.display = 'none';
-      const rowRect = row.getBoundingClientRect();
-      const viewportWidth = document.documentElement.clientWidth;
-      const gutter = viewportWidth - rowRect.right;
-      const outside = gutter >= width + OUTSIDE_GAP * 2;
-
-      indicator.classList.toggle('is-outside', outside);
-      slot.style.display = '';
-      slot.style.width = `${width}px`;
-      slot.style.height = `${height}px`;
-      if (outside) slot.style.display = 'none';
-
-      const anchor = outside ? rowRect : slot.getBoundingClientRect();
-      const centerTop = anchor.top + (anchor.height - height) / 2 + global.scrollY;
-      indicator.style.top = `${Math.round(centerTop)}px`;
-      indicator.style.right = outside
-        ? `${Math.round(gutter - OUTSIDE_GAP - width)}px`
-        : `${Math.round(viewportWidth - anchor.right)}px`;
-    };
-
-    place();
-    global.addEventListener('resize', place, { passive: true });
-    global.addEventListener('load', place, { once: true });
-    document.fonts?.ready?.then(place);
   }
 
   function initThemeToggle() {
