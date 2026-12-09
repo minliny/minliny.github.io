@@ -27,7 +27,8 @@
   --ease-slow: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* 字体分工：宋体承担正文与中文 UI；等宽只用于日期数字、标签、代码 */
-  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  /* 网页字体未加载时：Mac 用系统宋体；Windows 用微软雅黑（避开发虚的 SimSun） */
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Microsoft YaHei", serif;
   /* 小字号 UI 文字用无衬线：宋体横画细，13px 以下容易发虚 */
   --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", "Noto Sans SC", monospace;

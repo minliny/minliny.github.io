@@ -319,6 +319,9 @@ Quoted heading body.
   assert.doesNotMatch(faviconOut, /#c2410c/);
   assert.match(home, /<link rel="icon" type="image\/svg\+xml" href="favicon\.svg\?v=[a-f0-9]{8}">/);
   assert.match(home, /Noto\+Serif\+SC:wght@400;600&/);
+  assert.match(home, /href="https:\/\/fonts\.googleapis\.cn\/css2\?[^"]*display=fallback"/);
+  assert.match(home, /font-src https:\/\/fonts\.gstatic\.cn;/);
+  assert.doesNotMatch(home, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
   assert.match(home, /<h1 class="site-brand"><a class="logo" href="index\.html">Minliny<\/a><\/h1>/);
   assert.match(home, /<nav class="site-nav" aria-label="主导航">/);
   // 文章不多时首页为紧凑头部：不渲染分组跳转与标签行

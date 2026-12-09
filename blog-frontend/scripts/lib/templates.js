@@ -34,6 +34,12 @@ function resolveAbsoluteCover(cover, siteUrl) {
   return absoluteUrl(siteUrl, cover.src.replace(/^(?:\.\.\/)+/, ''));
 }
 
+// Google Fonts 官方中国大陆域名（有 ICP 备案，海内外均可访问）。
+// display=fallback：先等 100ms；3 秒内到达就换上思源宋体，超过 3 秒则保持后备字体，避免读到一半整页换字体。
+const FONT_CSS_HOST = 'https://fonts.googleapis.cn';
+const FONT_FILE_HOST = 'https://fonts.gstatic.cn';
+const FONT_CSS_URL = `${FONT_CSS_HOST}/css2?family=Noto+Serif+SC:wght@400;600&family=Fragment+Mono&display=fallback`;
+
 function buildHead({ config, title, description, canonical, rootPrefix, assetVersion, type = 'website', cover = null }) {
   const site = config.site;
   const canonicalMarkup = canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">` : '';
@@ -48,7 +54,7 @@ function buildHead({ config, title, description, canonical, rootPrefix, assetVer
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="color-scheme" content="light dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' ${FONT_CSS_HOST}; font-src ${FONT_FILE_HOST}; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
   <meta property="og:type" content="${escapeHtml(type)}">
   <meta property="og:site_name" content="${escapeHtml(site.title)}">
   <meta property="og:title" content="${escapeHtml(title)}">
@@ -59,10 +65,10 @@ function buildHead({ config, title, description, canonical, rootPrefix, assetVer
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(site.title)} RSS" href="${rootPrefix}feed.xml">
   <link rel="icon" type="image/svg+xml" href="${rootPrefix}favicon.svg?v=${FAVICON_VERSION}">
   <title>${escapeHtml(title)}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="font-stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Fragment+Mono&display=swap" rel="stylesheet" media="print">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Fragment+Mono&display=swap" rel="stylesheet"></noscript>
+  <link rel="preconnect" href="${FONT_CSS_HOST}">
+  <link rel="preconnect" href="${FONT_FILE_HOST}" crossorigin>
+  <link id="font-stylesheet" href="${FONT_CSS_URL}" rel="stylesheet" media="print">
+  <noscript><link href="${FONT_CSS_URL}" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="${rootPrefix}style.css?v=${assetVersion}">
   <script src="${rootPrefix}theme.js?v=${assetVersion}"></script>
   <script defer src="${rootPrefix}runtime/app.js?v=${assetVersion}"></script>
