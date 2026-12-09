@@ -12,26 +12,39 @@
       return;
     }
 
-    // 有导航行的页面放进导航行，与版心对齐；其余页面（跳转页等）退回右上角悬浮
+    // 有导航行的页面：按钮在导航行里占位，但以 fixed 定位钉在这个位置上，
+    // 滚动时位置始终不变——顶部看是导航的一部分，阅读途中也随时可点。
     const host = document.querySelector('.site-nav, .subpage-nav');
     if (host) {
       host.insertAdjacentHTML('beforeend', modeMarkup);
       const indicator = host.querySelector('.mode-indicator');
-      indicator?.classList.add('is-inline');
-      watchHeaderVisibility(indicator, host.closest('.site-header-top') || host);
+      if (indicator) pinToSlot(indicator);
       return;
     }
 
     document.body.insertAdjacentHTML('afterbegin', modeMarkup);
   }
 
-  // 导航行滚出视口后，按钮转为右上角悬浮，阅读途中也能随时切换主题
-  function watchHeaderVisibility(indicator, header) {
-    if (!indicator || !header || typeof global.IntersectionObserver !== 'function') return;
-    const observer = new global.IntersectionObserver(([entry]) => {
-      indicator.classList.toggle('is-floating', !entry.isIntersecting);
-    });
-    observer.observe(header);
+  function pinToSlot(indicator) {
+    const slot = document.createElement('span');
+    slot.className = 'mode-indicator-slot';
+    slot.setAttribute('aria-hidden', 'true');
+    slot.style.width = `${indicator.offsetWidth}px`;
+    slot.style.height = `${indicator.offsetHeight}px`;
+    indicator.before(slot);
+    indicator.classList.add('is-pinned');
+
+    const place = () => {
+      const rect = slot.getBoundingClientRect();
+      const docTop = rect.top + global.scrollY;
+      indicator.style.top = `${Math.round(docTop)}px`;
+      indicator.style.right = `${Math.round(document.documentElement.clientWidth - rect.right)}px`;
+    };
+
+    place();
+    global.addEventListener('resize', place, { passive: true });
+    global.addEventListener('load', place, { once: true });
+    document.fonts?.ready?.then(place);
   }
 
   function initThemeToggle() {
