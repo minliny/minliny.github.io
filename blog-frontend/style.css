@@ -103,6 +103,8 @@ html {
   color: var(--text);
   font-size: 16px;
   scroll-behavior: auto;
+  /* 始终预留滚动条位置：长短页面之间版心与固定按钮不再左右错位 15px */
+  scrollbar-gutter: stable;
 }
 
 /* 日间深字浅底：保留 macOS 默认渲染（带轻微笔画加粗），文字更实；
@@ -1458,10 +1460,12 @@ body.night-pure .post-shell {
    Mode Switcher — 双维度毛玻璃胶囊（明暗 × 墨竹）
 ======================================== */
 
+/* 所有页面同一位置：贴视口顶部，横向对齐一条 1280px 的虚拟版心右缘，
+   宽屏时落在正文外侧留白里，窄屏时退到右上角（页面顶部为它预留空间） */
 .mode-indicator {
   position: fixed;
-  top: 16px;
-  right: 20px;
+  top: 20px;
+  right: max(20px, calc((100vw - 1280px) / 2));
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -1472,26 +1476,6 @@ body.night-pure .post-shell {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   z-index: 1000;
   transition: background 600ms var(--ease), border-color 600ms var(--ease);
-}
-
-/* 导航行里的按钮：占位元素留在导航行，按钮本身 fixed 钉在占位处，
-   滚动时位置不变（top/right 由 chrome/nav.js 按占位计算） */
-.mode-indicator-slot {
-  display: inline-block;
-  flex: none;
-}
-
-.site-nav .mode-indicator-slot {
-  margin-left: 8px;
-}
-
-.subpage-nav .subpage-brand {
-  margin-left: auto;
-}
-
-.mode-indicator.is-pinned .mode-btn {
-  width: 30px;
-  height: 30px;
 }
 
 .mode-sep {
@@ -1892,6 +1876,13 @@ body.night-pure .mode-btn::after {
 }
 
 
+/* ── ≤1120px：右侧留白放不下按钮，页面顶部为固定按钮让出空间 ── */
+@media (max-width: 1120px) {
+  .page {
+    padding-top: 76px;
+  }
+}
+
 /* ── 手机（480~767px）：单列、加大行高、减字号、避开右上胶囊 ── */
 @media (max-width: 767px) {
   body {
@@ -1899,7 +1890,7 @@ body.night-pure .mode-btn::after {
     line-height: 1.85;
   }
   .page {
-    padding: 32px 20px 56px;
+    padding: 64px 20px 56px;
   }
   .site-header {
     padding-top: 0;
@@ -1978,7 +1969,7 @@ body.night-pure .mode-btn::after {
     margin-top: 36px;
     padding-top: 18px;
   }
-  .mode-indicator:not(.is-pinned) {
+  .mode-indicator {
     top: 12px;
     right: 14px;
   }
@@ -1987,7 +1978,7 @@ body.night-pure .mode-btn::after {
 /* ── 小屏手机（<480px）：极简，竹叶已接近隐藏 ── */
 @media (max-width: 479px) {
   .page {
-    padding: 28px 16px 48px;
+    padding: 58px 16px 48px;
   }
   .bio {
     font-size: 15px;
@@ -2041,7 +2032,7 @@ body.night-pure .mode-btn::after {
     margin-top: 28px;
     padding-top: 14px;
   }
-  .mode-indicator:not(.is-pinned) {
+  .mode-indicator {
     top: 10px;
     right: 12px;
   }
