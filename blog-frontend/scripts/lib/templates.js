@@ -71,7 +71,7 @@ function buildHead({ config, title, description, canonical, rootPrefix, assetVer
   <noscript><link href="${FONT_CSS_URL}" rel="stylesheet"></noscript>
   <script src="${rootPrefix}theme.js?v=${assetVersion}"></script>
   <link rel="stylesheet" href="${rootPrefix}style.css?v=${assetVersion}">
-  <script defer src="${rootPrefix}runtime/app.js?v=${assetVersion}"></script>
+  <script defer blocking="render" src="${rootPrefix}runtime/app.js?v=${assetVersion}"></script>
 </head>`;
 }
 

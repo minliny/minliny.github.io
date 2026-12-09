@@ -2088,16 +2088,13 @@ body.night-pure .mode-btn::after {
 }
 
 ::view-transition-old(root) {
-  animation: vtFadeOut 110ms var(--ease) both;
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-new(root) {
-  animation: vtFadeIn 160ms var(--ease) 110ms both;
-}
-
-@keyframes vtFadeOut {
-  from { opacity: 1; }
-  to   { opacity: 0; }
+  animation: vtFadeIn 180ms var(--ease) both;
+  mix-blend-mode: normal;
 }
 
 @keyframes vtFadeIn {

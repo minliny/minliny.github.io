@@ -192,7 +192,7 @@ test('build bundles and minifies assets, boots theme synchronously, and eliminat
   assert.doesNotMatch(home, /Noto\+Sans\+SC/);
   assert.match(home, /<script src="theme\.js\?v=[a-f0-9]+"><\/script>/);
   assert.ok(home.indexOf('theme.js') < home.indexOf('style.css'));
-  assert.match(home, /<script defer src="runtime\/app\.js\?v=[a-f0-9]+"><\/script>/);
+  assert.match(home, /<script defer blocking="render" src="runtime\/app\.js\?v=[a-f0-9]+"><\/script>/);
   assert.doesNotMatch(home, /chrome\/background\.js/);
   assert.match(legacy, /<script defer src="runtime\/legacy\.js\?v=[a-f0-9]+"><\/script>/);
 
@@ -373,7 +373,7 @@ Quoted heading body.
   assert.match(cssOut, /--code-bg:/);
   assert.match(cssOut, /--ink-color:/);
   assert.doesNotMatch(cssOut, /backdrop-filter/);
-  assert.doesNotMatch(cssOut, /mix-blend-mode/);
+  assert.doesNotMatch(cssOut, /mix-blend-mode:(?!normal\b)/);
   assert.match(cssOut, /--syntax-keyword:#9e3b24/);
   assert.match(cssOut, /::selection/);
   assert.match(cssOut, /text-wrap:balance/);
@@ -393,7 +393,8 @@ Quoted heading body.
   assert.match(cssOut, /html\.theme-booting \*:not\(\.ink-layer\)/);
   assert.match(cssOut, /::view-transition-old\(mode-indicator\),::view-transition-old\(ink-bamboo\)\{display:none\}/);
   assert.match(cssOut, /::view-transition\{background:var\(--bg\)\}/);
-  assert.match(cssOut, /vtFadeOut/);
+  assert.doesNotMatch(cssOut, /vtFadeOut/);
+  assert.match(cssOut, /::view-transition-old\(root\)\{animation:none;mix-blend-mode:normal\}/);
   assert.match(cssOut, /vtFadeIn/);
   assert.match(cssOut, /\.post-toc-rail/);
   assert.match(cssOut, /\.post-toc-rail-list\{[^}]*list-style:none/);
