@@ -16,11 +16,22 @@
     const host = document.querySelector('.site-nav, .subpage-nav');
     if (host) {
       host.insertAdjacentHTML('beforeend', modeMarkup);
-      host.querySelector('.mode-indicator')?.classList.add('is-inline');
+      const indicator = host.querySelector('.mode-indicator');
+      indicator?.classList.add('is-inline');
+      watchHeaderVisibility(indicator, host.closest('.site-header-top') || host);
       return;
     }
 
     document.body.insertAdjacentHTML('afterbegin', modeMarkup);
+  }
+
+  // 导航行滚出视口后，按钮转为右上角悬浮，阅读途中也能随时切换主题
+  function watchHeaderVisibility(indicator, header) {
+    if (!indicator || !header || typeof global.IntersectionObserver !== 'function') return;
+    const observer = new global.IntersectionObserver(([entry]) => {
+      indicator.classList.toggle('is-floating', !entry.isIntersecting);
+    });
+    observer.observe(header);
   }
 
   function initThemeToggle() {

@@ -1449,6 +1449,22 @@ body.night-pure .post-shell {
   height: 30px;
 }
 
+/* 导航行滚出视口后回到右上角悬浮，阅读途中随时可切换 */
+.mode-indicator.is-inline.is-floating {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  margin-left: 0;
+  background: var(--surface-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  animation: modeFloatIn 240ms var(--ease) both;
+}
+
+@keyframes modeFloatIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 .mode-sep {
   width: 1px;
   height: 14px;
@@ -1933,7 +1949,8 @@ body.night-pure .mode-btn::after {
     margin-top: 36px;
     padding-top: 18px;
   }
-  .mode-indicator:not(.is-inline) {
+  .mode-indicator:not(.is-inline),
+  .mode-indicator.is-inline.is-floating {
     top: 12px;
     right: 14px;
   }
@@ -1996,7 +2013,8 @@ body.night-pure .mode-btn::after {
     margin-top: 28px;
     padding-top: 14px;
   }
-  .mode-indicator:not(.is-inline) {
+  .mode-indicator:not(.is-inline),
+  .mode-indicator.is-inline.is-floating {
     top: 10px;
     right: 12px;
   }
