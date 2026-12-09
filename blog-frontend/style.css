@@ -920,18 +920,26 @@ body.night-pure .post-shell {
   margin-top: 2.4em;
 }
 
-.post-tags-label {
+/* 「标签」与胶囊同字体、同字号、同行盒高度，垂直居中对齐 */
+.post-tags-label,
+.post-tag-link {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  font-family: var(--font-serif);
   font-size: var(--fs-small);
+  line-height: 1;
+}
+
+.post-tags-label {
   color: var(--mid);
   margin-right: 4px;
 }
 
 .post-tag-link {
-  padding: 2px 10px;
+  padding: 0 11px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
   color: var(--mid);
   transition: color 200ms var(--ease), border-color 200ms var(--ease);
 }
