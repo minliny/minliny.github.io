@@ -29,16 +29,34 @@
     const slot = document.createElement('span');
     slot.className = 'mode-indicator-slot';
     slot.setAttribute('aria-hidden', 'true');
-    slot.style.width = `${indicator.offsetWidth}px`;
-    slot.style.height = `${indicator.offsetHeight}px`;
     indicator.before(slot);
     indicator.classList.add('is-pinned');
 
+    const OUTSIDE_GAP = 16;
+    const row = slot.parentElement;
+
+    // 版心右侧留白放得下时，整体移到版心外侧（不压正文）；放不下时（窄屏）留在导航行占位里
     const place = () => {
-      const rect = slot.getBoundingClientRect();
-      const docTop = rect.top + global.scrollY;
-      indicator.style.top = `${Math.round(docTop)}px`;
-      indicator.style.right = `${Math.round(document.documentElement.clientWidth - rect.right)}px`;
+      const width = indicator.offsetWidth;
+      const height = indicator.offsetHeight;
+      slot.style.display = 'none';
+      const rowRect = row.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
+      const gutter = viewportWidth - rowRect.right;
+      const outside = gutter >= width + OUTSIDE_GAP * 2;
+
+      indicator.classList.toggle('is-outside', outside);
+      slot.style.display = '';
+      slot.style.width = `${width}px`;
+      slot.style.height = `${height}px`;
+      if (outside) slot.style.display = 'none';
+
+      const anchor = outside ? rowRect : slot.getBoundingClientRect();
+      const centerTop = anchor.top + (anchor.height - height) / 2 + global.scrollY;
+      indicator.style.top = `${Math.round(centerTop)}px`;
+      indicator.style.right = outside
+        ? `${Math.round(gutter - OUTSIDE_GAP - width)}px`
+        : `${Math.round(viewportWidth - anchor.right)}px`;
     };
 
     place();
