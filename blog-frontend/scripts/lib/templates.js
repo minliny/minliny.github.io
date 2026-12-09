@@ -99,12 +99,19 @@ function footer(config, rootPrefix, currentPage = '') {
     : `<a href="${rootPrefix}index.html">首页</a>`;
   const aboutAttributes = currentPage === 'about' ? ' aria-current="page"' : '';
   return `<footer class="footer">
-    <div class="footer-label">联系与订阅</div>
-    <div class="links-connect">
-      ${homeLink}
-      <a href="${rootPrefix}feed.xml">RSS 订阅</a>
-      <!--email_off--><a href="mailto:${escapeHtml(config.site.email)}">邮箱</a><!--/email_off-->
-      <a href="${rootPrefix}about.html"${aboutAttributes}>关于</a>
+    <div class="footer-group">
+      <div class="footer-label">订阅</div>
+      <div class="links-connect">
+        <a href="${rootPrefix}feed.xml">RSS</a>
+        <!--email_off--><a href="mailto:${escapeHtml(config.site.email)}">邮箱</a><!--/email_off-->
+      </div>
+    </div>
+    <div class="footer-group">
+      <div class="footer-label">站内</div>
+      <div class="links-connect">
+        ${homeLink}
+        <a href="${rootPrefix}about.html"${aboutAttributes}>关于</a>
+      </div>
     </div>
   </footer>`;
 }
@@ -170,13 +177,22 @@ function renderPostPager(prevArticle, nextArticle, rootPrefix) {
   return `<nav class="post-pager" aria-label="文章导航">
     ${neighborLinks}
     <div class="post-pager-actions">
-      <a href="${rootPrefix}index.html">← 返回文章列表</a>
       <a href="#top">↑ 回到顶部</a>
     </div>
   </nav>`;
 }
 
-function renderFilterBar(posts, language) {
+// 文章较少时，分组跳转与标签行几乎都只对应一篇文章，只会让首页头部变挤。
+const COMPACT_HOME_MAX_POSTS = 4;
+
+function isCompactHome(posts, config) {
+  const threshold = Number.isInteger(config?.content?.compactHomeMaxPosts)
+    ? config.content.compactHomeMaxPosts
+    : COMPACT_HOME_MAX_POSTS;
+  return posts.length <= threshold;
+}
+
+function renderFilterBar(posts, language, { showTags = true } = {}) {
   if (posts.length === 0) return { filterBarHtml: '', filterEmptyHtml: '' };
 
   const tagCounts = new Map();
@@ -194,7 +210,7 @@ function renderFilterBar(posts, language) {
   const sortedTags = [...tagCounts.values()].sort(
     (left, right) => (right.count - left.count) || left.label.localeCompare(right.label, language)
   );
-  const tagChipsHtml = sortedTags.length > 0
+  const tagChipsHtml = showTags && sortedTags.length > 0
     ? `<div class="tag-filter-bar" role="group" aria-label="按标签筛选">${sortedTags.map((tag) => `<button type="button" class="tag-chip" data-tag="${escapeHtml(tag.key)}" data-tag-label="${escapeHtml(tag.label)}" aria-pressed="false">#${escapeHtml(tag.label)} <span class="tag-chip-count">${tag.count}</span></button>`).join('')}</div>`
     : '';
 
@@ -233,7 +249,8 @@ function buildIndex({ articles, config, siteUrl, outputDir, assetVersion }) {
     }))
     .filter((group) => group.items.length > 0);
 
-  const groupNavHtml = activeGroups.length > 1
+  const compactHome = isCompactHome(posts, config);
+  const groupNavHtml = !compactHome && activeGroups.length > 1
     ? `<nav class="group-nav" aria-label="文章分类">${activeGroups.map((group, index) => `<a href="#group-${index + 1}" data-group-target="group-${index + 1}">${escapeHtml(group.label)} <span class="group-count">${group.items.length}</span></a>`).join('')}</nav>`
     : '';
 
@@ -255,7 +272,7 @@ function buildIndex({ articles, config, siteUrl, outputDir, assetVersion }) {
     </section>`;
   }).join('\n');
 
-  const { filterBarHtml, filterEmptyHtml } = renderFilterBar(posts, config.site.language);
+  const { filterBarHtml, filterEmptyHtml } = renderFilterBar(posts, config.site.language, { showTags: !compactHome });
   const content = sections || '<p class="empty-state">还没有发布文章。</p>';
   const head = buildHead({
     config,

@@ -12,6 +12,14 @@
       return;
     }
 
+    // 有导航行的页面放进导航行，与版心对齐；其余页面（跳转页等）退回右上角悬浮
+    const host = document.querySelector('.site-nav, .subpage-nav');
+    if (host) {
+      host.insertAdjacentHTML('beforeend', modeMarkup);
+      host.querySelector('.mode-indicator')?.classList.add('is-inline');
+      return;
+    }
+
     document.body.insertAdjacentHTML('afterbegin', modeMarkup);
   }
 
