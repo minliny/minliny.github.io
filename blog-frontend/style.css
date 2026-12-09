@@ -81,6 +81,12 @@ html.theme-booting *,
 html.theme-booting *::before,
 html.theme-booting *::after {
   transition: none !important;
+}
+
+html.theme-booting,
+html.theme-booting *:not(.ink-layer),
+html.theme-booting *::before,
+html.theme-booting *::after {
   animation: none !important;
 }
 
@@ -2075,7 +2081,12 @@ body.night-pure .mode-btn::after {
   animation-timing-function: var(--ease);
 }
 
+::view-transition-group(root) {
+  z-index: 0;
+}
+
 ::view-transition-group(post-title) {
+  z-index: 2;
   animation-duration: 380ms;
   animation-timing-function: var(--ease-slow);
 }
@@ -2093,8 +2104,23 @@ body[data-page="post"] .post-title {
   view-transition-name: ink-bamboo;
 }
 
-::view-transition-group(mode-indicator),
 ::view-transition-group(ink-bamboo) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-group(mode-indicator) {
+  z-index: 3;
+  animation: none;
+}
+
+::view-transition-old(mode-indicator),
+::view-transition-old(ink-bamboo) {
+  display: none;
+}
+
+::view-transition-new(mode-indicator),
+::view-transition-new(ink-bamboo) {
   animation: none;
 }
 

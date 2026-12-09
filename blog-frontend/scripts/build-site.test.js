@@ -365,6 +365,7 @@ Quoted heading body.
   assert.match(appOut, /clearTimeout/);
   assert.match(appOut, /preserveAspectRatio="xMaxYMin meet"/);
   assert.match(appOut, /class="ink-layer/);
+  assert.match(appOut, /animationDelay/);
   assert.doesNotMatch(appOut, /feGaussianBlur/);
   assert.doesNotMatch(appOut, /<animateTransform/);
   assert.match(themeOut, /prefers-color-scheme:\s*dark/);
@@ -388,6 +389,8 @@ Quoted heading body.
   assert.match(cssOut, /--article-w:840px/);
   assert.match(cssOut, /--article-w:980px/);
   assert.match(cssOut, /mask-image:linear-gradient\(to left/);
+  assert.match(cssOut, /html\.theme-booting \*:not\(\.ink-layer\)/);
+  assert.match(cssOut, /::view-transition-old\(mode-indicator\),::view-transition-old\(ink-bamboo\)\{display:none\}/);
   assert.match(cssOut, /\.post-toc-rail/);
   assert.match(cssOut, /\.post-toc-rail-list\{[^}]*list-style:none/);
   assert.doesNotMatch(cssOut, /bamboo-ring/);
@@ -611,4 +614,58 @@ test('home header shows group nav and tag chips only once there are enough posts
   const full = render(5);
   assert.match(full, /<nav class="group-nav" aria-label="文章分类">/);
   assert.match(full, /class="tag-chip" data-tag="math"/);
+});
+
+test('background mounts synchronously with negative wall-clock animationDelay per ink layer', () => {
+  const source = fs.readFileSync(path.join(ROOT_DIR, 'chrome', 'background.js'), 'utf8');
+  let rafCalled = false;
+  let overlay = null;
+  const layerMap = {
+    '.ink-far': { style: {} },
+    '.ink-mid': { style: {} },
+    '.ink-near': { style: {} },
+  };
+  const fakeWindow = {
+    BlogChromeRegistry: {},
+    BlogTheme: { getTheme: () => 'day' },
+    requestAnimationFrame: () => {
+      rafCalled = true;
+    },
+    addEventListener: () => {},
+  };
+  const fakeDocument = {
+    hidden: false,
+    documentElement: { classList: { toggle: () => {} } },
+    body: {
+      insertAdjacentHTML: (_pos, html) => {
+        if (html.includes('id="leaves-overlay"')) {
+          overlay = {
+            querySelector: (selector) => layerMap[selector] || null,
+          };
+        }
+      },
+    },
+    getElementById: (id) => (id === 'leaves-overlay' ? overlay : null),
+    addEventListener: () => {},
+  };
+
+  vm.runInNewContext(source, {
+    window: fakeWindow,
+    document: fakeDocument,
+    Date,
+    Object,
+  });
+
+  fakeWindow.BlogChromeRegistry.background.mountBackground('day');
+
+  assert.equal(rafCalled, false);
+  assert.ok(overlay, 'leaves-overlay should mount synchronously');
+
+  const expectedPeriods = { '.ink-far': 14000, '.ink-mid': 10500, '.ink-near': 8500 };
+  for (const [selector, period] of Object.entries(expectedPeriods)) {
+    const delayStr = layerMap[selector].style.animationDelay;
+    assert.match(delayStr, /^-\d+(\.\d+)?ms$/);
+    const delayMs = Number.parseFloat(delayStr);
+    assert.ok(delayMs <= 0 && delayMs > -period, `${selector} delay ${delayStr} out of (-${period}, 0]`);
+  }
 });
