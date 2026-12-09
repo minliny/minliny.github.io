@@ -69,8 +69,8 @@ function buildHead({ config, title, description, canonical, rootPrefix, assetVer
   <link rel="preconnect" href="${FONT_FILE_HOST}" crossorigin>
   <link id="font-stylesheet" href="${FONT_CSS_URL}" rel="stylesheet" media="print">
   <noscript><link href="${FONT_CSS_URL}" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="${rootPrefix}style.css?v=${assetVersion}">
   <script src="${rootPrefix}theme.js?v=${assetVersion}"></script>
+  <link rel="stylesheet" href="${rootPrefix}style.css?v=${assetVersion}">
   <script defer src="${rootPrefix}runtime/app.js?v=${assetVersion}"></script>
 </head>`;
 }

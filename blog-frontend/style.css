@@ -4,6 +4,7 @@
 ======================================== */
 
 :root {
+  color-scheme: light;
   /* Day 日间色调（默认） */
   --bg: #f5f0eb;
   --text: #221e1b;
@@ -56,6 +57,7 @@ html.night,
 html.night-pure,
 body.night,
 body.night-pure {
+  color-scheme: dark;
   --bg: #0f0d0c;
   --text: #d0cac4;
   --mid: #a39b93;
@@ -2075,14 +2077,32 @@ body.night-pure .mode-btn::after {
   navigation: auto;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 260ms;
-  animation-timing-function: var(--ease);
+::view-transition {
+  background: var(--bg);
 }
 
 ::view-transition-group(root) {
   z-index: 0;
+  background: var(--bg);
+  animation: none;
+}
+
+::view-transition-old(root) {
+  animation: vtFadeOut 110ms var(--ease) both;
+}
+
+::view-transition-new(root) {
+  animation: vtFadeIn 160ms var(--ease) 110ms both;
+}
+
+@keyframes vtFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes vtFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 ::view-transition-group(post-title) {

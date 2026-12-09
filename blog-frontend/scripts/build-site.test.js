@@ -191,6 +191,7 @@ test('build bundles and minifies assets, boots theme synchronously, and eliminat
   assert.match(home, /<link id="font-stylesheet" href="[^"]+" rel="stylesheet" media="print">/);
   assert.doesNotMatch(home, /Noto\+Sans\+SC/);
   assert.match(home, /<script src="theme\.js\?v=[a-f0-9]+"><\/script>/);
+  assert.ok(home.indexOf('theme.js') < home.indexOf('style.css'));
   assert.match(home, /<script defer src="runtime\/app\.js\?v=[a-f0-9]+"><\/script>/);
   assert.doesNotMatch(home, /chrome\/background\.js/);
   assert.match(legacy, /<script defer src="runtime\/legacy\.js\?v=[a-f0-9]+"><\/script>/);
@@ -391,6 +392,9 @@ Quoted heading body.
   assert.match(cssOut, /mask-image:linear-gradient\(to left/);
   assert.match(cssOut, /html\.theme-booting \*:not\(\.ink-layer\)/);
   assert.match(cssOut, /::view-transition-old\(mode-indicator\),::view-transition-old\(ink-bamboo\)\{display:none\}/);
+  assert.match(cssOut, /::view-transition\{background:var\(--bg\)\}/);
+  assert.match(cssOut, /vtFadeOut/);
+  assert.match(cssOut, /vtFadeIn/);
   assert.match(cssOut, /\.post-toc-rail/);
   assert.match(cssOut, /\.post-toc-rail-list\{[^}]*list-style:none/);
   assert.doesNotMatch(cssOut, /bamboo-ring/);
