@@ -308,12 +308,23 @@ html.is-hidden .ink-layer {
   }
 }
 
+/* ── 窄桌面 / 平板（768~1279px）：右侧留白不足以容纳整丛竹子，
+      改为「右缘浓墨 + 正文上方淡墨水印」，保证竹子可见又不压字 ── */
+@media (min-width: 768px) and (max-width: 1279px) {
+  #leaves-overlay {
+    --ink-solid: max(110px, calc(var(--gutter) - 60px));
+    --ink-fade: calc(var(--ink-solid) + 150px);
+    -webkit-mask-image: linear-gradient(to left, #000 var(--ink-solid), rgba(0, 0, 0, 0.36) var(--ink-fade), rgba(0, 0, 0, 0.26));
+    mask-image: linear-gradient(to left, #000 var(--ink-solid), rgba(0, 0, 0, 0.36) var(--ink-fade), rgba(0, 0, 0, 0.26));
+  }
+}
+
 /* ── 平板（768~1023px）：减淡、缩小，远景淡出 ── */
 @media (max-width: 1023px) {
   html.day #leaves-overlay,
-  body.day #leaves-overlay   { opacity: 0.52; }
+  body.day #leaves-overlay   { opacity: 0.62; }
   html.night #leaves-overlay,
-  body.night #leaves-overlay { opacity: 0.44; }
+  body.night #leaves-overlay { opacity: 0.52; }
   html.day #leaves-overlay,
   html.night #leaves-overlay,
   body.day #leaves-overlay,
@@ -326,9 +337,9 @@ html.is-hidden .ink-layer {
 /* ── 手机（<768px）：大幅弱化，隐藏远景 ── */
 @media (max-width: 767px) {
   html.day #leaves-overlay,
-  body.day #leaves-overlay   { opacity: 0.24; }
+  body.day #leaves-overlay   { opacity: 0.32; }
   html.night #leaves-overlay,
-  body.night #leaves-overlay { opacity: 0.20; }
+  body.night #leaves-overlay { opacity: 0.26; }
   html.day #leaves-overlay,
   html.night #leaves-overlay,
   body.day #leaves-overlay,
@@ -345,9 +356,9 @@ html.is-hidden .ink-layer {
 /* ── 小屏手机（<480px）：极淡，仅保留近景主干意境 ── */
 @media (max-width: 479px) {
   html.day #leaves-overlay,
-  body.day #leaves-overlay   { opacity: 0.15; }
+  body.day #leaves-overlay   { opacity: 0.24; }
   html.night #leaves-overlay,
-  body.night #leaves-overlay { opacity: 0.12; }
+  body.night #leaves-overlay { opacity: 0.2; }
   html.day #leaves-overlay,
   html.night #leaves-overlay,
   body.day #leaves-overlay,
