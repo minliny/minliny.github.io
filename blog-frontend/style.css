@@ -903,27 +903,42 @@ body.night-pure .post-shell {
   display: inline-block;
 }
 
-.post-group-badge {
-  color: var(--text);
+/* 分类：标题上方的栏目小字，交代「这篇属于哪一栏」 */
+.post-kicker {
+  font-size: var(--fs-small);
+  letter-spacing: 0.24em;
+  color: var(--accent);
+  margin-bottom: 10px;
 }
 
+/* 文末标签：读完后去看相关文章的入口，与首页标签筛选同一种胶囊样式 */
 .post-tags {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2.4em;
 }
 
-.post-tag-link + .post-tag-link {
-  margin-left: 0.8em;
+.post-tags-label {
+  font-size: var(--fs-small);
+  color: var(--mid);
+  margin-right: 4px;
 }
 
 .post-tag-link {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
   color: var(--mid);
-  transition: color 200ms var(--ease);
+  transition: color 200ms var(--ease), border-color 200ms var(--ease);
 }
 
 .post-tag-link:hover {
   color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
 }
 
 .post-toc {

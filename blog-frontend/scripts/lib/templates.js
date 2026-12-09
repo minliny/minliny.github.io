@@ -304,8 +304,9 @@ function buildArticlePage({ article, prevArticle = null, nextArticle = null, con
   const { html: rendered, headings } = renderMarkdown(article, contentDir, rootPrefix, referencedMedia, dimensionCache);
   const readingMinutes = estimateReadingMinutes(article.body);
   const groupLabel = resolveGroupLabel(article.group, config);
+  // 标签是「去看相关文章」的导航，放在文末读完时出现，不与日期等信息混排
   const tagsMarkup = article.tags.length
-    ? `<span class="post-tags">${article.tags.slice(0, 4).map((tag) => `<a class="post-tag-link" href="${rootPrefix}index.html?tag=${encodeURIComponent(tag)}">#${escapeHtml(tag)}</a>`).join(' ')}</span>`
+    ? `<nav class="post-tags" aria-label="文章标签"><span class="post-tags-label">标签</span>${article.tags.map((tag) => `<a class="post-tag-link" href="${rootPrefix}index.html?tag=${encodeURIComponent(tag)}">#${escapeHtml(tag)}</a>`).join('')}</nav>`
     : '';
   const canonical = absoluteUrl(siteUrl, `posts/${article.slug}/`);
   const absoluteCover = resolveAbsoluteCover(cover, siteUrl);
@@ -332,16 +333,16 @@ function buildArticlePage({ article, prevArticle = null, nextArticle = null, con
         ${tocRailHtml}
         <article>
           <div class="post-shell">
+            <p class="post-kicker">${escapeHtml(groupLabel)}</p>
             <h1 class="post-title">${escapeHtml(article.title)}</h1>
             <div class="post-meta-bar">
               <time class="post-meta" datetime="${article.date}">${escapeHtml(formatDisplayDate(article.date))}</time>
-              <span class="post-group-badge">${escapeHtml(groupLabel)}</span>
               <span class="post-reading-time">约 ${readingMinutes} 分钟阅读</span>
-              ${tagsMarkup}
             </div>
             ${renderCoverImage(cover)}
             ${renderPostToc(headings)}
             <div class="post-content">${rendered}</div>
+            ${tagsMarkup}
             ${renderPostPager(prevArticle, nextArticle, rootPrefix)}
           </div>
         </article>

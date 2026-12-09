@@ -334,7 +334,8 @@ Quoted heading body.
   assert.match(guide, /<div class="reading-progress" aria-hidden="true"><\/div>/);
   assert.match(guide, /<div class="post-layout has-toc">/);
   assert.match(guide, /<aside class="post-toc-rail" aria-label="文章目录">/);
-  assert.match(guide, /<span class="post-group-badge">技术<\/span>/);
+  assert.match(guide, /<p class="post-kicker">技术<\/p>/);
+  assert.match(guide, /<nav class="post-tags" aria-label="文章标签">/);
   assert.match(guide, /<span class="post-reading-time">约 \d+ 分钟阅读<\/span>/);
   assert.match(guide, /<details class="post-toc">/);
   assert.match(guide, /href="#sec-1"/);
