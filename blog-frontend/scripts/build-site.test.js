@@ -389,6 +389,7 @@ Quoted heading body.
   assert.match(cssOut, /--article-w:980px/);
   assert.match(cssOut, /mask-image:linear-gradient\(to left/);
   assert.match(cssOut, /\.post-toc-rail/);
+  assert.match(cssOut, /\.post-toc-rail-list\{[^}]*list-style:none/);
   assert.doesNotMatch(cssOut, /bamboo-ring/);
 });
 
