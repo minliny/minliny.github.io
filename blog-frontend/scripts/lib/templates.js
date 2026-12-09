@@ -34,6 +34,12 @@ function resolveAbsoluteCover(cover, siteUrl) {
   return absoluteUrl(siteUrl, cover.src.replace(/^(?:\.\.\/)+/, ''));
 }
 
+// Google Fonts 官方中国大陆域名（有 ICP 备案，海内外均可访问）。
+// display=fallback：先等 100ms；3 秒内到达就换上思源宋体，超过 3 秒则保持后备字体，避免读到一半整页换字体。
+const FONT_CSS_HOST = 'https://fonts.googleapis.cn';
+const FONT_FILE_HOST = 'https://fonts.gstatic.cn';
+const FONT_CSS_URL = `${FONT_CSS_HOST}/css2?family=Noto+Serif+SC:wght@400;600&family=Fragment+Mono&display=fallback`;
+
 function buildHead({ config, title, description, canonical, rootPrefix, assetVersion, type = 'website', cover = null }) {
   const site = config.site;
   const canonicalMarkup = canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">` : '';
@@ -48,7 +54,7 @@ function buildHead({ config, title, description, canonical, rootPrefix, assetVer
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="color-scheme" content="light dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' ${FONT_CSS_HOST}; font-src ${FONT_FILE_HOST}; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
   <meta property="og:type" content="${escapeHtml(type)}">
   <meta property="og:site_name" content="${escapeHtml(site.title)}">
   <meta property="og:title" content="${escapeHtml(title)}">
@@ -59,10 +65,10 @@ function buildHead({ config, title, description, canonical, rootPrefix, assetVer
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(site.title)} RSS" href="${rootPrefix}feed.xml">
   <link rel="icon" type="image/svg+xml" href="${rootPrefix}favicon.svg?v=${FAVICON_VERSION}">
   <title>${escapeHtml(title)}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="font-stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Fragment+Mono&display=swap" rel="stylesheet" media="print">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Fragment+Mono&display=swap" rel="stylesheet"></noscript>
+  <link rel="preconnect" href="${FONT_CSS_HOST}">
+  <link rel="preconnect" href="${FONT_FILE_HOST}" crossorigin>
+  <link id="font-stylesheet" href="${FONT_CSS_URL}" rel="stylesheet" media="print">
+  <noscript><link href="${FONT_CSS_URL}" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="${rootPrefix}style.css?v=${assetVersion}">
   <script src="${rootPrefix}theme.js?v=${assetVersion}"></script>
   <script defer src="${rootPrefix}runtime/app.js?v=${assetVersion}"></script>
@@ -98,14 +104,16 @@ function footer(config, rootPrefix, currentPage = '') {
     ? ''
     : `<a href="${rootPrefix}index.html">首页</a>`;
   const aboutAttributes = currentPage === 'about' ? ' aria-current="page"' : '';
+  // 左侧是站点署名（信息），右侧是链接（操作），两种作用分处两端，不再用小标题区分
+  const tagline = config.site.tagline ? ` · ${escapeHtml(config.site.tagline)}` : '';
   return `<footer class="footer">
-    <div class="footer-label">联系与订阅</div>
-    <div class="links-connect">
+    <p class="footer-meta">${escapeHtml(config.site.title)}${tagline}</p>
+    <nav class="links-connect" aria-label="页脚链接">
       ${homeLink}
       <a href="${rootPrefix}feed.xml">RSS 订阅</a>
       <!--email_off--><a href="mailto:${escapeHtml(config.site.email)}">邮箱</a><!--/email_off-->
       <a href="${rootPrefix}about.html"${aboutAttributes}>关于</a>
-    </div>
+    </nav>
   </footer>`;
 }
 
@@ -161,22 +169,31 @@ function renderPostPager(prevArticle, nextArticle, rootPrefix) {
     ? `<div class="post-pager-neighbors">
         ${prevArticle
           ? `<a class="post-pager-card post-pager-prev" href="../${escapeHtml(prevArticle.slug)}/"><span class="post-pager-dir">← 较新一篇</span><span class="post-pager-name">${escapeHtml(prevArticle.title)}</span></a>`
-          : '<span></span>'}
+          : ''}
         ${nextArticle
           ? `<a class="post-pager-card post-pager-next" href="../${escapeHtml(nextArticle.slug)}/"><span class="post-pager-dir">较早一篇 →</span><span class="post-pager-name">${escapeHtml(nextArticle.title)}</span></a>`
-          : '<span></span>'}
+          : ''}
       </div>`
     : '';
   return `<nav class="post-pager" aria-label="文章导航">
     ${neighborLinks}
     <div class="post-pager-actions">
-      <a href="${rootPrefix}index.html">← 返回文章列表</a>
       <a href="#top">↑ 回到顶部</a>
     </div>
   </nav>`;
 }
 
-function renderFilterBar(posts, language) {
+// 文章较少时，分组跳转与标签行几乎都只对应一篇文章，只会让首页头部变挤。
+const COMPACT_HOME_MAX_POSTS = 4;
+
+function isCompactHome(posts, config) {
+  const threshold = Number.isInteger(config?.content?.compactHomeMaxPosts)
+    ? config.content.compactHomeMaxPosts
+    : COMPACT_HOME_MAX_POSTS;
+  return posts.length <= threshold;
+}
+
+function renderFilterBar(posts, language, { showTags = true } = {}) {
   if (posts.length === 0) return { filterBarHtml: '', filterEmptyHtml: '' };
 
   const tagCounts = new Map();
@@ -194,7 +211,7 @@ function renderFilterBar(posts, language) {
   const sortedTags = [...tagCounts.values()].sort(
     (left, right) => (right.count - left.count) || left.label.localeCompare(right.label, language)
   );
-  const tagChipsHtml = sortedTags.length > 0
+  const tagChipsHtml = showTags && sortedTags.length > 0
     ? `<div class="tag-filter-bar" role="group" aria-label="按标签筛选">${sortedTags.map((tag) => `<button type="button" class="tag-chip" data-tag="${escapeHtml(tag.key)}" data-tag-label="${escapeHtml(tag.label)}" aria-pressed="false">#${escapeHtml(tag.label)} <span class="tag-chip-count">${tag.count}</span></button>`).join('')}</div>`
     : '';
 
@@ -233,7 +250,8 @@ function buildIndex({ articles, config, siteUrl, outputDir, assetVersion }) {
     }))
     .filter((group) => group.items.length > 0);
 
-  const groupNavHtml = activeGroups.length > 1
+  const compactHome = isCompactHome(posts, config);
+  const groupNavHtml = !compactHome && activeGroups.length > 1
     ? `<nav class="group-nav" aria-label="文章分类">${activeGroups.map((group, index) => `<a href="#group-${index + 1}" data-group-target="group-${index + 1}">${escapeHtml(group.label)} <span class="group-count">${group.items.length}</span></a>`).join('')}</nav>`
     : '';
 
@@ -255,7 +273,7 @@ function buildIndex({ articles, config, siteUrl, outputDir, assetVersion }) {
     </section>`;
   }).join('\n');
 
-  const { filterBarHtml, filterEmptyHtml } = renderFilterBar(posts, config.site.language);
+  const { filterBarHtml, filterEmptyHtml } = renderFilterBar(posts, config.site.language, { showTags: !compactHome });
   const content = sections || '<p class="empty-state">还没有发布文章。</p>';
   const head = buildHead({
     config,
@@ -287,8 +305,9 @@ function buildArticlePage({ article, prevArticle = null, nextArticle = null, con
   const { html: rendered, headings } = renderMarkdown(article, contentDir, rootPrefix, referencedMedia, dimensionCache);
   const readingMinutes = estimateReadingMinutes(article.body);
   const groupLabel = resolveGroupLabel(article.group, config);
+  // 标签是「去看相关文章」的导航，放在文末读完时出现，不与日期等信息混排
   const tagsMarkup = article.tags.length
-    ? `<span class="post-tags">${article.tags.slice(0, 4).map((tag) => `<a class="post-tag-link" href="${rootPrefix}index.html?tag=${encodeURIComponent(tag)}">#${escapeHtml(tag)}</a>`).join(' ')}</span>`
+    ? `<nav class="post-tags" aria-label="文章标签"><span class="post-tags-label">标签</span>${article.tags.map((tag) => `<a class="post-tag-link" href="${rootPrefix}index.html?tag=${encodeURIComponent(tag)}">#${escapeHtml(tag)}</a>`).join('')}</nav>`
     : '';
   const canonical = absoluteUrl(siteUrl, `posts/${article.slug}/`);
   const absoluteCover = resolveAbsoluteCover(cover, siteUrl);
@@ -315,16 +334,16 @@ function buildArticlePage({ article, prevArticle = null, nextArticle = null, con
         ${tocRailHtml}
         <article>
           <div class="post-shell">
+            <p class="post-kicker">${escapeHtml(groupLabel)}</p>
             <h1 class="post-title">${escapeHtml(article.title)}</h1>
             <div class="post-meta-bar">
               <time class="post-meta" datetime="${article.date}">${escapeHtml(formatDisplayDate(article.date))}</time>
-              <span class="post-group-badge">${escapeHtml(groupLabel)}</span>
               <span class="post-reading-time">约 ${readingMinutes} 分钟阅读</span>
-              ${tagsMarkup}
             </div>
             ${renderCoverImage(cover)}
             ${renderPostToc(headings)}
             <div class="post-content">${rendered}</div>
+            ${tagsMarkup}
             ${renderPostPager(prevArticle, nextArticle, rootPrefix)}
           </div>
         </article>

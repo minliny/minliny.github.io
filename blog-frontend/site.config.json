@@ -15,9 +15,9 @@
     "defaultGroup": "notes",
     "groupOverrides": {},
     "groups": [
-      { "key": "tech", "label": "Tech" },
-      { "key": "notes", "label": "Notes" },
-      { "key": "life", "label": "Life" }
+      { "key": "tech", "label": "技术" },
+      { "key": "notes", "label": "随笔" },
+      { "key": "life", "label": "生活" }
     ]
   },
   "production": {

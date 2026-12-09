@@ -319,11 +319,17 @@ Quoted heading body.
   assert.doesNotMatch(faviconOut, /#c2410c/);
   assert.match(home, /<link rel="icon" type="image\/svg\+xml" href="favicon\.svg\?v=[a-f0-9]{8}">/);
   assert.match(home, /Noto\+Serif\+SC:wght@400;600&/);
+  assert.match(home, /href="https:\/\/fonts\.googleapis\.cn\/css2\?[^"]*display=fallback"/);
+  assert.match(home, /font-src https:\/\/fonts\.gstatic\.cn;/);
+  assert.doesNotMatch(home, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
   assert.match(home, /<h1 class="site-brand"><a class="logo" href="index\.html">Minliny<\/a><\/h1>/);
   assert.match(home, /<nav class="site-nav" aria-label="主导航">/);
-  assert.match(home, /<nav class="group-nav" aria-label="文章分类">/);
+  // 文章不多时首页为紧凑头部：不渲染分组跳转与标签行
+  assert.doesNotMatch(home, /<nav class="group-nav"/);
+  assert.doesNotMatch(home, /class="tag-filter-bar"/);
   assert.match(home, /<a class="entry-link" href="posts\/long-guide\/">/);
-  assert.match(home, /<div class="footer-label">联系与订阅<\/div>/);
+  assert.match(home, /<p class="footer-meta">Minliny · /);
+  assert.match(home, /<nav class="links-connect" aria-label="页脚链接">/);
 
   const guide = fs.readFileSync(path.join(outputDir, 'posts', 'long-guide', 'index.html'), 'utf8');
   assert.match(guide, /<link rel="icon" type="image\/svg\+xml" href="\.\.\/\.\.\/favicon\.svg\?v=[a-f0-9]{8}">/);
@@ -331,7 +337,8 @@ Quoted heading body.
   assert.match(guide, /<div class="reading-progress" aria-hidden="true"><\/div>/);
   assert.match(guide, /<div class="post-layout has-toc">/);
   assert.match(guide, /<aside class="post-toc-rail" aria-label="文章目录">/);
-  assert.match(guide, /<span class="post-group-badge">Tech<\/span>/);
+  assert.match(guide, /<p class="post-kicker">技术<\/p>/);
+  assert.match(guide, /<nav class="post-tags" aria-label="文章标签">/);
   assert.match(guide, /<span class="post-reading-time">约 \d+ 分钟阅读<\/span>/);
   assert.match(guide, /<details class="post-toc">/);
   assert.match(guide, /href="#sec-1"/);
@@ -376,10 +383,11 @@ Quoted heading body.
   assert.match(cssOut, /\.mode-btn-tone/);
   assert.match(cssOut, /scroll-behavior:auto/);
   assert.doesNotMatch(cssOut, /entryFadeIn/);
-  assert.match(cssOut, /max-width:880px/);
-  assert.match(cssOut, /max-width:960px/);
-  assert.match(cssOut, /max-width:1360px/);
-  assert.match(cssOut, /max-width:1560px/);
+  assert.match(cssOut, /--content-w:880px/);
+  assert.match(cssOut, /--content-w:960px/);
+  assert.match(cssOut, /--article-w:840px/);
+  assert.match(cssOut, /--article-w:980px/);
+  assert.match(cssOut, /mask-image:linear-gradient\(to left/);
   assert.match(cssOut, /\.post-toc-rail/);
   assert.doesNotMatch(cssOut, /bamboo-ring/);
 });
@@ -515,7 +523,7 @@ $$
   const home = fs.readFileSync(path.join(outputDir, 'index.html'), 'utf8');
   assert.match(home, /class="filter-bar"/);
   assert.match(home, /id="post-search"/);
-  assert.match(home, /class="tag-chip" data-tag="math"/);
+  assert.doesNotMatch(home, /class="tag-chip"/);
 
   const article = fs.readFileSync(path.join(outputDir, 'posts', 'math-note', 'index.html'), 'utf8');
   assert.match(article, /<figure class="math-block" role="math">/);
@@ -567,4 +575,39 @@ aliases: []
   assert.notEqual(manifestOne.buildHash, manifestTwo.buildHash);
   const aboutCustom = fs.readFileSync(path.join(outTwo, 'about.html'), 'utf8');
   assert.match(aboutCustom, /<!--email_off--><a href="mailto:test@example\.com">发邮件<\/a><!--\/email_off-->/);
+});
+
+test('home header shows group nav and tag chips only once there are enough posts', (t) => {
+  const { buildIndex } = require('./lib/templates');
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mozhu-compact-home-'));
+  t.after(() => fs.rmSync(temporaryRoot, { recursive: true, force: true }));
+  const config = {
+    site: { title: 'T', tagline: 'tag', description: 'd', language: 'zh-CN', email: 'a@b.c' },
+    content: {
+      aboutSlug: 'about',
+      groups: [{ key: 'tech', label: '技术' }, { key: 'notes', label: '随笔' }],
+    },
+  };
+  const makePosts = (count) => Array.from({ length: count }, (_, index) => ({
+    slug: `post-${index}`,
+    title: `Post ${index}`,
+    date: '2026-01-01',
+    tags: ['math'],
+    excerpt: 'e',
+    group: index % 2 ? 'notes' : 'tech',
+  }));
+  const render = (count) => {
+    const outputDir = path.join(temporaryRoot, String(count));
+    buildIndex({ articles: makePosts(count), config, siteUrl: '', outputDir, assetVersion: 'v' });
+    return fs.readFileSync(path.join(outputDir, 'index.html'), 'utf8');
+  };
+
+  const compact = render(4);
+  assert.doesNotMatch(compact, /class="group-nav"/);
+  assert.doesNotMatch(compact, /class="tag-chip"/);
+  assert.match(compact, /id="post-search"/);
+
+  const full = render(5);
+  assert.match(full, /<nav class="group-nav" aria-label="文章分类">/);
+  assert.match(full, /class="tag-chip" data-tag="math"/);
 });

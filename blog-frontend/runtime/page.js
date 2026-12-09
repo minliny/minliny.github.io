@@ -292,7 +292,32 @@
     });
   }
 
+  /* 跨页过渡：首页点进文章时，被点击的列表标题与文章页大标题衔接 */
+  function initTitleMorph() {
+    if (document.body?.dataset.page !== 'home') return;
+
+    const clearNames = () => {
+      document.querySelectorAll('.entry-title').forEach((title) => {
+        title.style.viewTransitionName = '';
+      });
+    };
+
+    global.addEventListener('pageswap', (event) => {
+      const destination = event.activation?.entry?.url;
+      if (!event.viewTransition || !destination) return;
+      clearNames();
+      const target = new URL(destination, global.location.href);
+      const link = [...document.querySelectorAll('a.entry-link')]
+        .find((anchor) => new URL(anchor.href, global.location.href).pathname === target.pathname);
+      const title = link?.querySelector('.entry-title');
+      if (title) title.style.viewTransitionName = 'post-title';
+    });
+
+    global.addEventListener('pageshow', clearNames);
+  }
+
   initHomeFilter();
   initPostTocSpy();
   initSmoothAnchorLinks();
+  initTitleMorph();
 })(window);
