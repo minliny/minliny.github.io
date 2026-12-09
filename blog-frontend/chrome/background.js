@@ -19,9 +19,32 @@
   const nearBody = `<path d="M 974,16 Q 944,44 914,74 Q 886,104 860,138" fill="none" stroke-width="3.3"/><path d="M 909,70 Q 914,75 920,77 M 855,135 Q 860,140 866,142" fill="none" stroke-width="4.2"/><path d="M 914,74 Q 832,48 748,42 Q 704,40 668,46" fill="none" stroke-width="1.5"/><path d="M 748,42 Q 716,66 690,88" fill="none" stroke-width="1.15"/><path d="M 914,74 Q 868,86 826,108" fill="none" stroke-width="1.45"/><path d="M 914,74 Q 884,42 848,24" fill="none" stroke-width="1.25"/><path d="M 860,138 Q 822,164 790,194" fill="none" stroke-width="1.25"/><use href="#ink-jie" transform="translate(668,46) rotate(46) scale(0.9)" stroke="none"/><use href="#ink-ge" transform="translate(690,88) rotate(32) scale(0.84)" stroke="none"/><use href="#ink-ge" transform="translate(848,24) rotate(38) scale(0.88)" stroke="none"/><use href="#ink-cong" transform="translate(826,108) rotate(24) scale(0.96)" stroke="none"/><use href="#ink-jie" transform="translate(790,194) rotate(28) scale(0.88)" stroke="none"/><use href="#ink-fen" transform="translate(860,138) rotate(-8) scale(0.8)" stroke="none"/><path d="M 980,255 Q 936,302 894,354 Q 866,388 842,425" fill="none" stroke-width="2.9"/><path d="M 931,299 Q 936,304 942,306" fill="none" stroke-width="3.8"/><path d="M 936,302 Q 892,320 854,342" fill="none" stroke-width="1.35"/><path d="M 894,354 Q 852,372 818,396" fill="none" stroke-width="1.2"/><use href="#ink-jie" transform="translate(854,342) rotate(28) scale(0.92)" stroke="none"/><use href="#ink-ge" transform="translate(818,396) rotate(32) scale(0.86)" stroke="none"/><use href="#ink-fen" transform="translate(842,425) rotate(12) scale(0.82)" stroke="none"/>`;
 
   const overlayMarkup = `<div id="leaves-overlay" aria-hidden="true">${buildLayerSvg('bf', 'ink-far', farBody)}${buildLayerSvg('bm', 'ink-mid', midBody)}${buildLayerSvg('bn', 'ink-near', nearBody)}</div>`;
+  const LAYER_PERIODS_MS = { 'ink-far': 14000, 'ink-mid': 10500, 'ink-near': 8500 };
 
   function isInkTheme(theme) {
     return theme === 'day' || theme === 'night';
+  }
+
+  function syncSwayPhase(overlay, options = {}) {
+    if (!overlay) return;
+    const now = Date.now();
+    for (const [className, period] of Object.entries(LAYER_PERIODS_MS)) {
+      const layer = overlay.querySelector(`.${className}`);
+      if (!layer) continue;
+      const phase = now % period;
+      if (options.useAnimationsApi && typeof layer.getAnimations === 'function') {
+        const animations = layer.getAnimations();
+        if (animations.length > 0) {
+          for (const anim of animations) {
+            const rawDelay = anim.effect?.getTiming?.().delay;
+            const delay = typeof rawDelay === 'number' && Number.isFinite(rawDelay) ? rawDelay : 0;
+            anim.currentTime = phase + period + delay;
+          }
+          continue;
+        }
+      }
+      layer.style.animationDelay = `-${phase.toFixed(1)}ms`;
+    }
   }
 
   function syncBackground(theme) {
@@ -30,13 +53,10 @@
       return;
     }
     document.body.insertAdjacentHTML('afterbegin', overlayMarkup);
+    syncSwayPhase(document.getElementById('leaves-overlay'));
   }
 
   function mountBackground(theme) {
-    if (typeof global.requestAnimationFrame === 'function') {
-      global.requestAnimationFrame(() => syncBackground(theme));
-      return;
-    }
     syncBackground(theme);
   }
 
@@ -51,6 +71,16 @@
     };
     syncVisibility();
     document.addEventListener('visibilitychange', syncVisibility);
+
+    global.addEventListener('pageshow', (event) => {
+      if (event?.persisted) {
+        syncSwayPhase(document.getElementById('leaves-overlay'), { useAnimationsApi: true });
+      }
+    });
+
+    global.addEventListener('pagereveal', () => {
+      syncBackground();
+    });
 
     if (themeUnsubscribe) {
       themeUnsubscribe();

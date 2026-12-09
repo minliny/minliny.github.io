@@ -209,28 +209,70 @@ function plainTextFromRichText(richText) {
   return (richText || []).map((item) => item.plain_text || '').join('');
 }
 
+function hasEmphasisAnnotations(item) {
+  return Boolean(
+    !item?.annotations?.code
+    && (item?.annotations?.bold || item?.annotations?.italic || item?.annotations?.strikethrough)
+  );
+}
+
+function wrapEmphasis(text, annotations, useHtml) {
+  let result = text;
+  if (annotations?.bold) {
+    result = useHtml ? `<strong>${result}</strong>` : `**${result}**`;
+  }
+  if (annotations?.italic) {
+    result = useHtml ? `<em>${result}</em>` : `*${result}*`;
+  }
+  if (annotations?.strikethrough) {
+    result = useHtml ? `<del>${result}</del>` : `~~${result}~~`;
+  }
+  return result;
+}
+
 function richTextToMarkdown(richText, context) {
-  return (richText || []).map((item) => {
+  const items = richText || [];
+  return items.map((item, index) => {
     const rawText = item.plain_text || '';
     if (!rawText) return '';
 
-    let text = item.annotations?.code ? inlineCode(rawText) : escapeMarkdownText(rawText);
-    if (!item.annotations?.code) {
-      if (item.annotations?.bold) text = `**${text}**`;
-      if (item.annotations?.italic) text = `*${text}*`;
-      if (item.annotations?.strikethrough) text = `~~${text}~~`;
+    const href = item.href || item.text?.link?.url;
+    const safeHref = href ? sanitizeUrl(href, LINK_PROTOCOLS, { allowRelative: true }) : '';
+    if (href && !safeHref) {
+      incrementCounter(context.unsafeUrlCounts, 'rich_text_link');
     }
 
-    const href = item.href || item.text?.link?.url;
-    if (href) {
-      const safeHref = sanitizeUrl(href, LINK_PROTOCOLS, { allowRelative: true });
-      if (safeHref) {
-        text = `[${text}](${markdownDestination(safeHref)})`;
-      } else {
-        incrementCounter(context.unsafeUrlCounts, 'rich_text_link');
-      }
+    if (item.annotations?.code) {
+      const code = inlineCode(rawText);
+      return safeHref ? `[${code}](${markdownDestination(safeHref)})` : code;
     }
-    return text;
+
+    const isEmphasized = hasEmphasisAnnotations(item);
+    if (!isEmphasized && !safeHref) {
+      return escapeMarkdownText(rawText);
+    }
+
+    const [, leading, core, trailing] = rawText.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (!core) {
+      return escapeMarkdownText(rawText);
+    }
+
+    let text = escapeMarkdownText(core);
+    if (isEmphasized) {
+      const prev = items[index - 1];
+      const next = items[index + 1];
+      const hasBoundaryPunctuation = /^[\p{P}\p{S}]|[\p{P}\p{S}]$/u.test(core);
+      const touchesAdjacentEmphasis = (
+        (!leading && hasEmphasisAnnotations(prev) && !/\s$/.test(prev.plain_text || ''))
+        || (!trailing && hasEmphasisAnnotations(next) && !/^\s/.test(next.plain_text || ''))
+      );
+      text = wrapEmphasis(text, item.annotations, hasBoundaryPunctuation || touchesAdjacentEmphasis);
+    }
+
+    if (safeHref) {
+      text = `[${text}](${markdownDestination(safeHref)})`;
+    }
+    return `${leading}${text}${trailing}`;
   }).join('');
 }
 
@@ -423,6 +465,7 @@ function markdownToPlainText(value) {
     .replace(/[*_~]+/g, ' ');
 
   text = decodeHtmlEntities(text)
+    .replace(/<\/?(?:strong|em|del|s)>/gi, '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/[\t\r\n ]+/g, ' ')
     .replace(/\s+([,.;:!?，。；：！？])/g, '$1')

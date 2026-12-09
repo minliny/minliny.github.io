@@ -27,6 +27,7 @@ const {
   withNotionRetry,
   writeSnapshot,
 } = require('./sync-notion');
+const { renderMarkdown } = require('./lib/markdown');
 
 function databaseFixture() {
   return {
@@ -617,4 +618,53 @@ test('duplicate matching properties fail schema and page validation explicitly',
     validatePublishedPages([duplicatePage]).errors.join('\n'),
     /multiple properties match "Status": Status, Status（状态）/
   );
+});
+
+test('Notion emphasis with boundary spaces, CJK punctuation, adjacent spans, and strikethrough render cleanly', () => {
+  const context = { unsafeUrlCounts: new Map() };
+  const renderInlineBody = (body) => renderMarkdown(
+    { body },
+    path.resolve(__dirname, '..'),
+    '',
+    new Set(),
+    new Map()
+  ).html;
+
+  const spacedBold = richTextToMarkdown([
+    { plain_text: '通过 ', annotations: {} },
+    { plain_text: 'Notion Automation + Cloudflare Worker + GitHub Actions ', annotations: { bold: true } },
+    { plain_text: 'repository_dispatch', annotations: { code: true } },
+    { plain_text: '   ', annotations: { bold: true } },
+    { plain_text: ' 搭建', annotations: {} },
+  ], context);
+  assert.equal(
+    spacedBold,
+    '通过 **Notion Automation \\+ Cloudflare Worker \\+ GitHub Actions** `repository_dispatch`    搭建'
+  );
+  const spacedHtml = renderInlineBody(spacedBold);
+  assert.match(spacedHtml, /<strong>Notion Automation \+ Cloudflare Worker \+ GitHub Actions<\/strong> <code>repository_dispatch<\/code>/);
+  assert.doesNotMatch(spacedHtml, /\*\*/);
+
+  const cjkPunctuationBold = richTextToMarkdown([
+    { plain_text: 'Webhook 只负责', annotations: {} },
+    { plain_text: '「发信号」', annotations: { bold: true } },
+    { plain_text: '，不把', annotations: {} },
+  ], context);
+  const cjkHtml = renderInlineBody(cjkPunctuationBold);
+  assert.match(cjkHtml, /Webhook 只负责<strong>「发信号」<\/strong>，不把/);
+  assert.doesNotMatch(cjkHtml, /\*\*/);
+  assert.equal(markdownToPlainText(cjkPunctuationBold), 'Webhook 只负责「发信号」，不把');
+
+  const adjacentBold = richTextToMarkdown([
+    { plain_text: 'foo', annotations: { bold: true } },
+    { plain_text: 'bar', annotations: { bold: true } },
+  ], context);
+  const adjacentHtml = renderInlineBody(adjacentBold);
+  assert.match(adjacentHtml, /<strong>foo<\/strong><strong>bar<\/strong>/);
+  assert.doesNotMatch(adjacentHtml, /\*\*/);
+
+  const strikeMd = richTextToMarkdown([
+    { plain_text: '「已废弃」', annotations: { strikethrough: true } },
+  ], context);
+  assert.match(renderInlineBody(`~~foo~~ 与 ${strikeMd}`), /<del>foo<\/del> 与 <del>「已废弃」<\/del>/);
 });

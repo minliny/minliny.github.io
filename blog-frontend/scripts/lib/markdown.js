@@ -200,7 +200,7 @@ function renderMarkdown(article, contentDir, rootPrefix, referencedMedia, dimens
   const html = sanitizeHtml(rendered, {
     allowedTags: [
       ...sanitizeHtml.defaults.allowedTags,
-      'img', 'h1', 'h2', 'figure', 'figcaption', 'button', 'div', 'span',
+      'img', 'h1', 'h2', 'del', 'figure', 'figcaption', 'button', 'div', 'span',
     ],
     allowedAttributes: {
       a: ['href', 'name', 'target', 'rel', 'title'],

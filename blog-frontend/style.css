@@ -4,6 +4,7 @@
 ======================================== */
 
 :root {
+  color-scheme: light;
   /* Day 日间色调（默认） */
   --bg: #f5f0eb;
   --text: #221e1b;
@@ -56,6 +57,7 @@ html.night,
 html.night-pure,
 body.night,
 body.night-pure {
+  color-scheme: dark;
   --bg: #0f0d0c;
   --text: #d0cac4;
   --mid: #a39b93;
@@ -81,6 +83,12 @@ html.theme-booting *,
 html.theme-booting *::before,
 html.theme-booting *::after {
   transition: none !important;
+}
+
+html.theme-booting,
+html.theme-booting *:not(.ink-layer),
+html.theme-booting *::before,
+html.theme-booting *::after {
   animation: none !important;
 }
 
@@ -997,7 +1005,9 @@ body.night-pure .post-shell {
 }
 
 .post-toc-list {
-  margin: 10px 0 2px 18px;
+  margin: 10px 0 2px;
+  padding-left: 0;
+  list-style: none;
   display: grid;
   gap: 5px;
   font-size: 13px;
@@ -1016,7 +1026,12 @@ body.night-pure .post-shell {
   transition: color 200ms var(--ease);
 }
 
-.post-toc-list a:hover {
+.post-toc-list .post-toc-level-3 a {
+  color: var(--mid);
+}
+
+.post-toc-list a:hover,
+.post-toc-list .post-toc-level-3 a:hover {
   color: var(--accent);
 }
 
@@ -1038,34 +1053,41 @@ body.night-pure .post-shell {
 
 .post-toc-rail-list {
   margin: 0;
-  padding-left: 16px;
+  padding-left: 0;
+  list-style: none;
   display: grid;
-  gap: 6px;
+  gap: 4px;
   font-size: 13px;
   line-height: 1.55;
   font-family: var(--font-ui);
 }
 
 .post-toc-rail-list .post-toc-level-3 {
-  margin-left: 10px;
+  margin-left: 12px;
   font-size: var(--fs-small);
   color: var(--mid);
 }
 
 .post-toc-rail-list a {
   display: block;
-  padding: 2px 6px;
-  margin-left: -6px;
+  padding: 3px 8px;
+  margin-left: -8px;
   border-radius: var(--radius);
   color: var(--text);
   transition: color 180ms var(--ease), background 180ms var(--ease);
 }
 
-.post-toc-rail-list a:hover {
+.post-toc-rail-list .post-toc-level-3 a {
+  color: var(--mid);
+}
+
+.post-toc-rail-list a:hover,
+.post-toc-rail-list .post-toc-level-3 a:hover {
   color: var(--accent);
 }
 
-.post-toc-rail-list a.is-active {
+.post-toc-rail-list a.is-active,
+.post-toc-rail-list .post-toc-level-3 a.is-active {
   color: var(--accent);
   background: var(--accent-soft);
   font-weight: 600;
@@ -2043,49 +2065,5 @@ body.night-pure .mode-btn::after {
   .bamboo-icon {
     width: 14px;
     height: 18px;
-  }
-}
-
-/* ========================================
-   View Transitions — 跨页淡入淡出 + 标题衔接
-   （不支持的浏览器直接跳转；减少动画偏好下关闭）
-======================================== */
-
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 260ms;
-  animation-timing-function: var(--ease);
-}
-
-::view-transition-group(post-title) {
-  animation-duration: 380ms;
-  animation-timing-function: var(--ease-slow);
-}
-
-body[data-page="post"] .post-title {
-  view-transition-name: post-title;
-}
-
-/* 固定层不参与根快照的淡化，避免切页时闪烁 */
-.mode-indicator {
-  view-transition-name: mode-indicator;
-}
-
-#leaves-overlay {
-  view-transition-name: ink-bamboo;
-}
-
-::view-transition-group(mode-indicator),
-::view-transition-group(ink-bamboo) {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
   }
 }
