@@ -325,8 +325,8 @@ Quoted heading body.
   assert.doesNotMatch(home, /<nav class="group-nav"/);
   assert.doesNotMatch(home, /class="tag-filter-bar"/);
   assert.match(home, /<a class="entry-link" href="posts\/long-guide\/">/);
-  assert.match(home, /<div class="footer-label">订阅<\/div>/);
-  assert.match(home, /<div class="footer-label">站内<\/div>/);
+  assert.match(home, /<p class="footer-meta">Minliny · /);
+  assert.match(home, /<nav class="links-connect" aria-label="页脚链接">/);
 
   const guide = fs.readFileSync(path.join(outputDir, 'posts', 'long-guide', 'index.html'), 'utf8');
   assert.match(guide, /<link rel="icon" type="image\/svg\+xml" href="\.\.\/\.\.\/favicon\.svg\?v=[a-f0-9]{8}">/);

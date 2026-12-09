@@ -98,21 +98,16 @@ function footer(config, rootPrefix, currentPage = '') {
     ? ''
     : `<a href="${rootPrefix}index.html">首页</a>`;
   const aboutAttributes = currentPage === 'about' ? ' aria-current="page"' : '';
+  // 左侧是站点署名（信息），右侧是链接（操作），两种作用分处两端，不再用小标题区分
+  const tagline = config.site.tagline ? ` · ${escapeHtml(config.site.tagline)}` : '';
   return `<footer class="footer">
-    <div class="footer-group">
-      <div class="footer-label">订阅</div>
-      <div class="links-connect">
-        <a href="${rootPrefix}feed.xml">RSS</a>
-        <!--email_off--><a href="mailto:${escapeHtml(config.site.email)}">邮箱</a><!--/email_off-->
-      </div>
-    </div>
-    <div class="footer-group">
-      <div class="footer-label">站内</div>
-      <div class="links-connect">
-        ${homeLink}
-        <a href="${rootPrefix}about.html"${aboutAttributes}>关于</a>
-      </div>
-    </div>
+    <p class="footer-meta">${escapeHtml(config.site.title)}${tagline}</p>
+    <nav class="links-connect" aria-label="页脚链接">
+      ${homeLink}
+      <a href="${rootPrefix}feed.xml">RSS 订阅</a>
+      <!--email_off--><a href="mailto:${escapeHtml(config.site.email)}">邮箱</a><!--/email_off-->
+      <a href="${rootPrefix}about.html"${aboutAttributes}>关于</a>
+    </nav>
   </footer>`;
 }
 

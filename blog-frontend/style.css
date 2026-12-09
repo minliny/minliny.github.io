@@ -7,7 +7,7 @@
   /* Day 日间色调（默认） */
   --bg: #f5f0eb;
   --text: #221e1b;
-  --mid: #6f6863;
+  --mid: #625c57;
   --line: #d6d3d1;
   --accent: #c2410c;
   --accent-soft: rgba(194, 65, 12, 0.11);
@@ -1406,41 +1406,36 @@ body.night-pure .post-shell {
   transition: border-color 600ms var(--ease);
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 48px;
-}
-
-.footer-label {
-  font-family: var(--font-serif);
-  font-size: var(--fs-small);
-  letter-spacing: 0.04em;
-  color: var(--mid);
-  margin-bottom: 0;
-}
-
-/* 每组「标签 + 链接」同处一行；窄屏时按组换行，而不是把标签和链接拆成上下两行 */
-.footer-group {
-  display: flex;
   align-items: baseline;
-  gap: 14px;
+  justify-content: space-between;
+  gap: 8px 32px;
+  font-size: var(--fs-ui);
   line-height: 1.7;
 }
 
+/* 左：站点署名（纯信息） */
+.footer-meta {
+  color: var(--mid);
+}
+
+/* 右：链接（可点击），用正文深色并在悬停时加下划线 */
 .links-connect {
   display: flex;
-  gap: 6px 18px;
   flex-wrap: wrap;
+  gap: 4px 22px;
 }
 
 .links-connect a {
-  font-size: 13px;
-  line-height: 1.7;
   color: var(--text);
-  text-decoration: none;
-  transition: color 200ms var(--ease);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: color 200ms var(--ease), text-decoration-color 200ms var(--ease);
 }
 
 .links-connect a:hover {
   color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .links-connect a[aria-current="page"] {
