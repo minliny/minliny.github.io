@@ -50,13 +50,11 @@
   --measure: 43em;
 }
 
-/* html/body.day: 日间墨竹 — 与 :root 同色，仅作 CSS 选择器钩子 */
+/* html.day: 日间墨竹 — 与 :root 同色，仅作 CSS 选择器钩子 */
 
 /* 夜间：墨竹 + 普通共用同一套暗色令牌 */
 html.night,
-html.night-pure,
-body.night,
-body.night-pure {
+html.night-pure {
   color-scheme: dark;
   --bg: #0f0d0c;
   --text: #d0cac4;
@@ -76,12 +74,16 @@ body.night-pure {
   --syntax-title: #8fb3cc;
 }
 
-/* html/body.day-pure: 日间普通 — 与 :root 同色，无覆盖层 */
+/* html.day-pure: 日间普通 — 与 :root 同色，无覆盖层 */
 
 html.theme-booting,
 html.theme-booting *,
 html.theme-booting *::before,
-html.theme-booting *::after {
+html.theme-booting *::after,
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
   transition: none !important;
 }
 
@@ -116,11 +118,13 @@ html {
 }
 
 /* 日间深字浅底：保留 macOS 默认渲染（带轻微笔画加粗），文字更实；
-   灰阶抗锯齿只用于夜间浅字深底，避免发胖 */
-html.night,
-html.night-pure {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+   灰阶抗锯齿仅用于桌面端夜间浅字深底，避免触摸端切换时整页重建字形缓存 */
+@media (hover: hover) and (pointer: fine) {
+  html.night,
+  html.night-pure {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }
 
 body {
@@ -130,7 +134,6 @@ body {
   font-size: 16px;
   font-weight: 400;
   line-height: 1.85;
-  transition: background 600ms var(--ease), color 600ms var(--ease);
   min-height: 100vh;
   position: relative;
 }
@@ -216,7 +219,6 @@ summary:focus-visible {
   transform: scale(var(--overlay-scale, 1));
   transform-origin: 100% 0%;
   contain: layout style;
-  transition: opacity 600ms var(--ease);
   /* 只在版心右侧留白里保持浓墨，向正文方向渐隐，避免压字与卡片硬切 */
   --gutter: max(0px, calc((100vw - var(--content-w)) / 2));
   --ink-solid: max(72px, calc(var(--gutter) - 140px));
@@ -239,20 +241,16 @@ summary:focus-visible {
 
 /* 普通模式隐藏竹叶层，释放合成开销 */
 html.day-pure #leaves-overlay,
-html.night-pure #leaves-overlay,
-body.day-pure #leaves-overlay,
-body.night-pure #leaves-overlay {
+html.night-pure #leaves-overlay {
   display: none;
 }
 
 /* 日间 / 夜间仅用普通 alpha 合成，零全屏 blend readback */
-html.day #leaves-overlay,
-body.day #leaves-overlay {
+html.day #leaves-overlay {
   opacity: 0.94;
 }
 
-html.night #leaves-overlay,
-body.night #leaves-overlay {
+html.night #leaves-overlay {
   opacity: 0.88;
 }
 
@@ -273,12 +271,9 @@ body.night #leaves-overlay {
 }
 
 /* 夜间各层略降透明度，柔化暗底对比 */
-html.night .ink-far,
-body.night .ink-far   { opacity: 0.12; }
-html.night .ink-mid,
-body.night .ink-mid   { opacity: 0.28; }
-html.night .ink-near,
-body.night .ink-near  { opacity: 0.50; }
+html.night .ink-far  { opacity: 0.12; }
+html.night .ink-mid  { opacity: 0.28; }
+html.night .ink-near { opacity: 0.50; }
 
 html.day .ink-layer,
 html.night .ink-layer {
@@ -314,18 +309,14 @@ html.is-hidden .ink-layer {
 /* ── 宽屏（≥1440px）：充足留白，略微舒展 ── */
 @media (min-width: 1440px) {
   #leaves-overlay { --overlay-scale: 1.04; }
-  html.day #leaves-overlay,
-  body.day #leaves-overlay   { opacity: 0.96; }
-  html.night #leaves-overlay,
-  body.night #leaves-overlay { opacity: 0.90; }
+  html.day #leaves-overlay   { opacity: 0.96; }
+  html.night #leaves-overlay { opacity: 0.90; }
 }
 
 /* ── 普通桌面（1024~1279px）：标准比例 ── */
 @media (max-width: 1279px) {
   html.day #leaves-overlay,
-  html.night #leaves-overlay,
-  body.day #leaves-overlay,
-  body.night #leaves-overlay {
+  html.night #leaves-overlay {
     --overlay-scale: 1.0;
   }
 }
@@ -343,14 +334,10 @@ html.is-hidden .ink-layer {
 
 /* ── 平板（768~1023px）：减淡、缩小，远景淡出 ── */
 @media (max-width: 1023px) {
+  html.day #leaves-overlay   { opacity: 0.62; }
+  html.night #leaves-overlay { opacity: 0.52; }
   html.day #leaves-overlay,
-  body.day #leaves-overlay   { opacity: 0.62; }
-  html.night #leaves-overlay,
-  body.night #leaves-overlay { opacity: 0.52; }
-  html.day #leaves-overlay,
-  html.night #leaves-overlay,
-  body.day #leaves-overlay,
-  body.night #leaves-overlay {
+  html.night #leaves-overlay {
     --overlay-scale: 0.96;
   }
   .ink-far { opacity: 0.10; }
@@ -358,14 +345,10 @@ html.is-hidden .ink-layer {
 
 /* ── 手机（<768px）：大幅弱化，隐藏远景 ── */
 @media (max-width: 767px) {
+  html.day #leaves-overlay   { opacity: 0.32; }
+  html.night #leaves-overlay { opacity: 0.26; }
   html.day #leaves-overlay,
-  body.day #leaves-overlay   { opacity: 0.32; }
-  html.night #leaves-overlay,
-  body.night #leaves-overlay { opacity: 0.26; }
-  html.day #leaves-overlay,
-  html.night #leaves-overlay,
-  body.day #leaves-overlay,
-  body.night #leaves-overlay {
+  html.night #leaves-overlay {
     --overlay-scale: 0.92;
   }
   #leaves-overlay {
@@ -377,14 +360,10 @@ html.is-hidden .ink-layer {
 
 /* ── 小屏手机（<480px）：极淡，仅保留近景主干意境 ── */
 @media (max-width: 479px) {
+  html.day #leaves-overlay   { opacity: 0.24; }
+  html.night #leaves-overlay { opacity: 0.2; }
   html.day #leaves-overlay,
-  body.day #leaves-overlay   { opacity: 0.24; }
-  html.night #leaves-overlay,
-  body.night #leaves-overlay { opacity: 0.2; }
-  html.day #leaves-overlay,
-  html.night #leaves-overlay,
-  body.day #leaves-overlay,
-  body.night #leaves-overlay {
+  html.night #leaves-overlay {
     --overlay-scale: 0.86;
   }
   .ink-mid { display: none; }
@@ -406,9 +385,7 @@ html.is-hidden .ink-layer {
     display: none !important;
   }
   html.day #leaves-overlay,
-  html.night #leaves-overlay,
-  body.day #leaves-overlay,
-  body.night #leaves-overlay {
+  html.night #leaves-overlay {
     --overlay-scale: 1.0;
   }
 }
@@ -481,6 +458,7 @@ body[data-page="about"] {
 .site-nav a {
   position: relative;
   padding: 2px 0;
+  white-space: nowrap;
   transition: color 200ms var(--ease);
 }
 
@@ -550,7 +528,6 @@ body[data-page="about"] {
   border: none;
   border-top: 1px solid var(--line);
   margin: 26px 0 32px;
-  transition: border-color 600ms var(--ease);
 }
 
 /* ========================================
@@ -586,7 +563,6 @@ body[data-page="about"] {
 
 .entry {
   border-bottom: 1px solid var(--line);
-  transition: border-color 600ms var(--ease);
 }
 
 .group-list .entry:last-child {
@@ -615,6 +591,7 @@ body[data-page="about"] {
   font-weight: 600;
   line-height: 1.42;
   text-wrap: balance;
+  overflow-wrap: break-word;
   color: var(--text);
   margin-bottom: 8px;
   transition: color 200ms var(--ease);
@@ -825,13 +802,10 @@ body[data-page="about"] {
   /* 行宽控制：正文、标题与 meta 共用一条居中的阅读栏，约 40 个汉字一行 */
   padding-inline: max(var(--shell-pad-x), calc((100% - var(--measure)) / 2));
   margin-bottom: 0;
-  transition: background 600ms var(--ease), border-color 600ms var(--ease);
 }
 
 html.night .post-shell,
-html.night-pure .post-shell,
-body.night .post-shell,
-body.night-pure .post-shell {
+html.night-pure .post-shell {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
 }
 
@@ -855,6 +829,7 @@ body.night-pure .post-shell {
   color: var(--mid);
   text-decoration: none;
   display: inline-block;
+  white-space: nowrap;
   transition: color 200ms var(--ease);
 }
 
@@ -883,6 +858,7 @@ body.night-pure .post-shell {
   font-weight: 600;
   line-height: 1.35;
   text-wrap: balance;
+  overflow-wrap: break-word;
   color: var(--text);
   margin-bottom: 14px;
 }
@@ -1191,7 +1167,6 @@ body.night-pure .post-shell {
   padding: 20px 24px;
   overflow-x: auto;
   margin: 1.8em 0;
-  transition: background 600ms var(--ease), border-color 600ms var(--ease);
 }
 
 .code-block {
@@ -1408,6 +1383,7 @@ body.night-pure .post-shell {
   font-weight: 600;
   color: var(--text);
   line-height: 1.45;
+  overflow-wrap: break-word;
   transition: color 200ms var(--ease);
 }
 
@@ -1437,31 +1413,68 @@ body.night-pure .post-shell {
   margin-top: 48px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
-  transition: border-color 600ms var(--ease);
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px 32px;
-  font-size: var(--fs-ui);
+  gap: 10px 16px;
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
   line-height: 1.7;
   font-family: var(--font-ui);
 }
 
-/* 左：站点署名（纯信息） */
+/* 左：站点署名（纯信息，墨竹印章 + 弱化对比度作为安静的牌记落款） */
 .footer-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   color: var(--mid);
+  opacity: 0.84;
 }
 
-/* 右：链接（可点击），用正文深色并在悬停时加下划线 */
+.footer-mark {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.footer-mark-bg {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.4;
+}
+
+.footer-mark-culm {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.footer-mark-branch {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+}
+
+.footer-mark-leaf {
+  fill: currentColor;
+}
+
+/* 右：链接（可点击），统一用次级墨色收口，悬停与当前页再提亮 */
 .links-connect {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 22px;
+  gap: 6px 18px;
 }
 
 .links-connect a {
-  color: var(--text);
+  color: var(--mid);
+  white-space: nowrap;
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 4px;
@@ -1475,7 +1488,7 @@ body.night-pure .post-shell {
 
 .links-connect a[aria-current="page"] {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ========================================
@@ -1497,7 +1510,6 @@ body.night-pure .post-shell {
   border: 1px solid var(--line);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   z-index: 1000;
-  transition: background 600ms var(--ease), border-color 600ms var(--ease);
 }
 
 .mode-sep {
@@ -1523,12 +1535,8 @@ body.night-pure .post-shell {
   line-height: 0;
   color: var(--mid);
   transition: color 200ms var(--ease), background 200ms var(--ease);
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-
-.mode-btn:hover {
-  color: var(--text);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
 }
 
 .mode-btn.is-active {
@@ -1598,39 +1606,25 @@ body.night-pure .post-shell {
 .mode-btn-tone .theme-icon-moon { display: none; }
 
 html.night .mode-btn-tone .theme-icon-sun,
-html.night-pure .mode-btn-tone .theme-icon-sun,
-body.night .mode-btn-tone .theme-icon-sun,
-body.night-pure .mode-btn-tone .theme-icon-sun {
+html.night-pure .mode-btn-tone .theme-icon-sun {
   display: none;
 }
 
 html.night .mode-btn-tone .theme-icon-moon,
-html.night-pure .mode-btn-tone .theme-icon-moon,
-body.night .mode-btn-tone .theme-icon-moon,
-body.night-pure .mode-btn-tone .theme-icon-moon {
+html.night-pure .mode-btn-tone .theme-icon-moon {
   display: block;
   color: #d9c7a3;
 }
 
-/* ══ 悬停微动效（仅精确指针设备） ══ */
+/* ══ 悬停微动效（仅精确指针设备，避免触摸端残留悬停态） ══ */
 @media (hover: hover) and (pointer: fine) {
+  .mode-btn:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+  }
   .mode-btn:hover .bamboo-icon                    { transform: rotate(-10deg); }
   .mode-btn-tone:hover .theme-icon-sun           { transform: rotate(22deg); }
   .mode-btn-tone:hover .theme-icon-moon          { transform: rotate(-18deg); }
-}
-
-/* ══ 点击弹跳（终帧与静息态均为 scale(1)，无跳变）══ */
-@keyframes leafSpring {
-  0%   { transform: scale(1)    rotate(0deg); }
-  22%  { transform: scale(0.80) rotate(12deg); }
-  55%  { transform: scale(1.14) rotate(-5deg); }
-  80%  { transform: scale(0.98) rotate(2deg); }
-  100% { transform: scale(1)    rotate(0deg); }
-}
-
-.mode-btn.leaf-spring .bamboo-icon,
-.mode-btn.leaf-spring .theme-icon {
-  animation: leafSpring 460ms var(--ease-slow) both;
 }
 
 /* ── Tooltip（仅鼠标悬停与键盘聚焦显示，触摸屏不残留） ── */
@@ -1658,9 +1652,7 @@ body.night-pure .mode-btn-tone .theme-icon-moon {
 }
 
 html.night .mode-btn::after,
-html.night-pure .mode-btn::after,
-body.night .mode-btn::after,
-body.night-pure .mode-btn::after {
+html.night-pure .mode-btn::after {
   background: #262320;
   color: #f5f0eb;
   border-color: #3f3a35;
@@ -1857,13 +1849,57 @@ body.night-pure .mode-btn::after {
   }
 }
 
-/* ── 平板（768~1023px）：减间距，缩字号，竹叶已弱化 ── */
+/* ── 平板（768~1023px）：首行「Minliny + 胶囊」，次行「副标题（左）+ 导航（右）」 ── */
 @media (max-width: 1023px) {
   .page {
-    padding: 32px 28px 68px;
+    max-width: 880px;
+    padding: 20px 28px 68px;
+  }
+  .site-header {
+    padding-top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+    align-items: baseline;
+  }
+  .site-header-top {
+    display: contents;
+  }
+  .site-brand {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    align-self: center;
+    padding-right: 102px;
+  }
+  .subpage-nav {
+    min-height: 42px;
+    padding-right: 102px;
+    padding-top: 0;
+    margin-bottom: 20px;
+  }
+  .mode-indicator {
+    top: 20px;
+    right: max(28px, calc((100vw - 880px) / 2 + 28px));
   }
   .bio {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 8px;
     font-size: 16px;
+  }
+  .site-nav {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 8px;
+    justify-self: end;
+    flex-shrink: 0;
+  }
+  .group-nav {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
   .divider {
     margin: 22px 0 28px;
@@ -1898,31 +1934,42 @@ body.night-pure .mode-btn::after {
 }
 
 
-/* ── ≤1120px：右侧留白放不下按钮，页面顶部为固定按钮让出空间 ── */
-@media (max-width: 1120px) {
-  .page {
-    padding-top: 76px;
-  }
-}
-
-/* ── 手机（480~767px）：单列、加大行高、减字号、避开右上胶囊 ── */
+/* ── 窄窗口 / 宽屏手机（480~767px）：继承方案二 Grid，紧致行高与字号 ── */
 @media (max-width: 767px) {
   body {
     font-size: 16px;
     line-height: 1.85;
   }
   .page {
-    padding: 64px 20px 56px;
+    padding: 16px 20px 56px;
   }
-  .site-header {
-    padding-top: 0;
+  .site-brand {
+    min-height: 42px;
+    padding-right: 102px;
+  }
+  .logo {
+    font-size: 32px;
   }
   .bio {
-    font-size: 16px;
-    line-height: 1.85;
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .site-nav {
+    margin-top: 6px;
+    gap: 18px;
+  }
+  .site-nav a {
+    padding: 4px 0;
+  }
+  .site-nav a[aria-current="page"]::after {
+    bottom: 0;
+  }
+  .group-nav {
+    margin-top: 12px;
   }
   .divider {
-    margin: 20px 0 24px;
+    margin: 14px 0 20px;
   }
   .entry-link {
     padding: 18px 8px;
@@ -1940,8 +1987,13 @@ body.night-pure .mode-btn::after {
     font-size: 14px;
     line-height: 1.7;
   }
+  .post-search-input {
+    font-size: 16px;
+  }
   .subpage-nav {
-    margin-bottom: 18px;
+    min-height: 42px;
+    padding-right: 102px;
+    margin-bottom: 14px;
     padding-top: 0;
   }
   .post-title {
@@ -1992,21 +2044,36 @@ body.night-pure .mode-btn::after {
     padding-top: 18px;
   }
   .mode-indicator {
-    top: 12px;
-    right: 14px;
+    top: 16px;
+    right: 20px;
   }
 }
 
-/* ── 小屏手机（<480px）：极简，竹叶已接近隐藏 ── */
+/* ── 小屏手机（<480px）：维持方案二双行（Minliny + 胶囊 / 副标题左 + 导航右），收紧间距并隐藏子页副品牌 ── */
 @media (max-width: 479px) {
   .page {
-    padding: 58px 16px 48px;
+    padding: 14px 16px 48px;
+  }
+  .site-header {
+    column-gap: 12px;
+  }
+  .site-brand {
+    min-height: 40px;
+    padding-right: 96px;
+  }
+  .logo {
+    font-size: 28px;
   }
   .bio {
-    font-size: 15px;
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .site-nav {
+    margin-top: 6px;
+    gap: 14px;
   }
   .divider {
-    margin: 16px 0 20px;
+    margin: 12px 0 18px;
   }
   .entry-link {
     padding: 16px 4px;
@@ -2023,6 +2090,9 @@ body.night-pure .mode-btn::after {
     font-size: 23px;
     line-height: 1.4;
   }
+  .about-content .post-title {
+    margin-bottom: 18px;
+  }
   .post-shell {
     padding-block: 16px 24px;
     --shell-pad-x: 14px;
@@ -2030,6 +2100,17 @@ body.night-pure .mode-btn::after {
   .post-content h1 { font-size: 20px; }
   .post-content h2 { font-size: 17px; }
   .post-content h3 { font-size: 15px; }
+  .post-content ul,
+  .post-content ol {
+    padding-left: 1.35em;
+  }
+  .post-content table {
+    font-size: 13px;
+  }
+  .post-content th,
+  .post-content td {
+    padding: 8px 10px;
+  }
   /* 代码块小屏下全宽，去除圆角提升可读性并保留顶部复制按钮留白 */
   .code-block {
     margin-left: -14px;
@@ -2050,13 +2131,40 @@ body.night-pure .mode-btn::after {
     border-left: none;
     border-right: none;
   }
+  .subpage-nav {
+    min-height: 40px;
+    padding-right: 96px;
+    margin-bottom: 12px;
+  }
+  .subpage-brand {
+    display: none;
+  }
   .footer {
-    margin-top: 28px;
-    padding-top: 14px;
+    margin-top: 32px;
+    padding-top: 18px;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .links-connect {
+    order: 1;
+    width: auto;
+    justify-content: center;
+    gap: 6px 22px;
+  }
+  .footer-meta {
+    order: 2;
+    text-align: center;
+    font-size: var(--fs-micro);
+    letter-spacing: 0.03em;
+  }
+  .footer-mark {
+    width: 15px;
+    height: 15px;
   }
   .mode-indicator {
-    top: 10px;
-    right: 12px;
+    top: 14px;
+    right: 16px;
   }
   .mode-btn {
     width: 32px;

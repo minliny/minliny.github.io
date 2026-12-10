@@ -17,6 +17,36 @@
     document.body.insertAdjacentHTML('afterbegin', modeMarkup);
   }
 
+  const activeSprings = new WeakMap();
+
+  function triggerSpring(button, action) {
+    if (global.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+      return;
+    }
+    let icon = null;
+    if (action === 'tone') {
+      const isNight = global.BlogTheme?.isNightTheme?.(global.BlogTheme.getTheme());
+      icon = button.querySelector(isNight ? '.theme-icon-moon' : '.theme-icon-sun');
+    } else {
+      icon = button.querySelector('.bamboo-icon') || button.querySelector('.theme-icon');
+    }
+    if (!icon || typeof icon.animate !== 'function') {
+      return;
+    }
+    activeSprings.get(icon)?.cancel();
+    const anim = icon.animate(
+      [
+        { transform: 'scale(1) rotate(0deg)', offset: 0 },
+        { transform: 'scale(0.8) rotate(12deg)', offset: 0.22 },
+        { transform: 'scale(1.14) rotate(-5deg)', offset: 0.55 },
+        { transform: 'scale(0.98) rotate(2deg)', offset: 0.8 },
+        { transform: 'scale(1) rotate(0deg)', offset: 1 },
+      ],
+      { duration: 460, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+    );
+    activeSprings.set(icon, anim);
+  }
+
   function initThemeToggle() {
     document.querySelectorAll('.mode-btn').forEach((button) => {
       if (!button.dataset.themeBound) {
@@ -31,16 +61,7 @@
             global.BlogTheme?.setTheme(button.dataset.mode);
           }
 
-          if (!global.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            button.classList.remove('leaf-spring');
-            void button.offsetWidth;
-            button.classList.add('leaf-spring');
-          }
-        });
-        button.addEventListener('animationend', (event) => {
-          if (event.animationName === 'leafSpring') {
-            button.classList.remove('leaf-spring');
-          }
+          triggerSpring(button, action);
         });
       }
     });

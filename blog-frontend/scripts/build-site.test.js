@@ -329,7 +329,7 @@ Quoted heading body.
   assert.doesNotMatch(home, /<nav class="group-nav"/);
   assert.doesNotMatch(home, /class="tag-filter-bar"/);
   assert.match(home, /<a class="entry-link" href="posts\/long-guide\/">/);
-  assert.match(home, /<p class="footer-meta">Minliny · /);
+  assert.match(home, /<p class="footer-meta"><svg class="footer-mark"[^>]*>[\s\S]*?<\/svg><span>Minliny · /);
   assert.match(home, /<nav class="links-connect" aria-label="页脚链接">/);
 
   const guide = fs.readFileSync(path.join(outputDir, 'posts', 'long-guide', 'index.html'), 'utf8');
@@ -369,11 +369,15 @@ Quoted heading body.
   assert.match(appOut, /animationDelay/);
   assert.doesNotMatch(appOut, /feGaussianBlur/);
   assert.doesNotMatch(appOut, /<animateTransform/);
+  assert.doesNotMatch(appOut, /offsetWidth/);
   assert.match(themeOut, /prefers-color-scheme:\s*dark/);
   assert.match(cssOut, /--code-bg:/);
   assert.match(cssOut, /--ink-color:/);
   assert.doesNotMatch(cssOut, /backdrop-filter/);
   assert.doesNotMatch(cssOut, /mix-blend-mode/);
+  assert.doesNotMatch(cssOut, /600ms/);
+  assert.match(cssOut, /html\.theme-switching/);
+  assert.match(cssOut, /touch-action:manipulation/);
   assert.match(cssOut, /--syntax-keyword:#9e3b24/);
   assert.match(cssOut, /::selection/);
   assert.match(cssOut, /text-wrap:balance/);
@@ -669,4 +673,153 @@ test('background mounts synchronously with negative wall-clock animationDelay pe
     const delayMs = Number.parseFloat(delayStr);
     assert.ok(delayMs <= 0 && delayMs > -period, `${selector} delay ${delayStr} out of (-${period}, 0]`);
   }
+});
+
+test('theme toggle suppresses transitions synchronously, avoids body theme classes, and animates via WAAPI without offsetWidth', () => {
+  const vm = require('node:vm');
+  const themeSource = fs.readFileSync(path.join(ROOT_DIR, 'theme.js'), 'utf8');
+  const navSource = fs.readFileSync(path.join(ROOT_DIR, 'chrome', 'nav.js'), 'utf8');
+
+  function makeClassList(initial = []) {
+    const set = new Set(initial);
+    return {
+      add: (...names) => names.forEach((n) => set.add(n)),
+      remove: (...names) => names.forEach((n) => set.delete(n)),
+      toggle: (name, force) => {
+        if (force === undefined) {
+          if (set.has(name)) {
+            set.delete(name);
+            return false;
+          }
+          set.add(name);
+          return true;
+        }
+        if (force) set.add(name);
+        else set.delete(name);
+        return Boolean(force);
+      },
+      contains: (name) => set.has(name),
+      snapshot: () => [...set],
+    };
+  }
+
+  let bodyClassTouched = false;
+  const bodyClassList = makeClassList();
+  const wrappedBodyClassList = {
+    add: (...args) => { bodyClassTouched = true; bodyClassList.add(...args); },
+    remove: (...args) => { bodyClassTouched = true; bodyClassList.remove(...args); },
+    toggle: (...args) => { bodyClassTouched = true; return bodyClassList.toggle(...args); },
+    contains: (name) => bodyClassList.contains(name),
+  };
+
+  let offsetWidthRead = false;
+  const animations = [];
+  function makeIcon(selector) {
+    return {
+      selector,
+      animate: (keyframes, options) => {
+        const record = { selector, keyframes, options, canceled: false };
+        const anim = { cancel: () => { record.canceled = true; } };
+        animations.push(record);
+        return anim;
+      },
+    };
+  }
+  const sunIcon = makeIcon('.theme-icon-sun');
+  const moonIcon = makeIcon('.theme-icon-moon');
+  const clickListeners = new Map();
+  const toneButton = {
+    dataset: { themeAction: 'tone' },
+    classList: makeClassList(),
+    attributes: {},
+    setAttribute: function (k, v) { this.attributes[k] = v; },
+    removeAttribute: function (k) { delete this.attributes[k]; },
+    querySelector: (sel) => (sel === '.theme-icon-moon' ? moonIcon : sel === '.theme-icon-sun' ? sunIcon : null),
+    addEventListener: (type, fn) => { clickListeners.set(type, fn); },
+  };
+  Object.defineProperty(toneButton, 'offsetWidth', {
+    get: () => {
+      offsetWidthRead = true;
+      return 34;
+    },
+  });
+
+  const rafQueue = [];
+  let nextRafId = 1;
+  const docElement = { classList: makeClassList() };
+  const fakeWindow = {
+    BlogChromeRegistry: {},
+    localStorage: { getItem: () => 'day', setItem: () => {} },
+    matchMedia: () => ({ matches: false }),
+    requestAnimationFrame: (cb) => {
+      const id = nextRafId++;
+      rafQueue.push({ id, cb });
+      return id;
+    },
+    cancelAnimationFrame: (id) => {
+      const idx = rafQueue.findIndex((item) => item.id === id);
+      if (idx !== -1) rafQueue.splice(idx, 1);
+    },
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    addEventListener: () => {},
+  };
+  const fakeDocument = {
+    readyState: 'complete',
+    documentElement: docElement,
+    body: { classList: wrappedBodyClassList, insertAdjacentHTML: () => {} },
+    getElementById: () => null,
+    querySelector: (sel) => (sel === '.mode-indicator' ? {} : null),
+    querySelectorAll: (sel) => {
+      if (sel === '.mode-btn' || sel === '[data-theme-action="tone"]') return [toneButton];
+      return [];
+    },
+    addEventListener: () => {},
+  };
+
+  const context = {
+    window: fakeWindow,
+    document: fakeDocument,
+    localStorage: fakeWindow.localStorage,
+    console,
+    Set,
+    WeakMap,
+  };
+  vm.runInNewContext(themeSource, context);
+  vm.runInNewContext(navSource, context);
+
+  // Flush initial finishBoot rAFs
+  while (rafQueue.length > 0) rafQueue.shift().cb();
+  assert.equal(docElement.classList.contains('theme-booting'), false);
+  assert.equal(docElement.classList.contains('day'), true);
+
+  fakeWindow.BlogChromeRegistry.nav.initThemeToggle();
+  const onClick = clickListeners.get('click');
+  assert.ok(onClick);
+
+  // Day -> Night click
+  onClick();
+  assert.equal(docElement.classList.contains('night'), true);
+  assert.equal(docElement.classList.contains('day'), false);
+  assert.equal(docElement.classList.contains('theme-switching'), true);
+  assert.equal(bodyClassTouched, false);
+  assert.equal(offsetWidthRead, false);
+  assert.equal(animations.length, 1);
+  assert.equal(animations[0].selector, '.theme-icon-moon');
+  assert.equal(animations[0].options.duration, 460);
+
+  // One rAF tick keeps theme-switching; second clears it
+  assert.equal(rafQueue.length, 1);
+  rafQueue.shift().cb();
+  assert.equal(docElement.classList.contains('theme-switching'), true);
+  assert.equal(rafQueue.length, 1);
+  rafQueue.shift().cb();
+  assert.equal(docElement.classList.contains('theme-switching'), false);
+
+  // Night -> Day click
+  onClick();
+  assert.equal(docElement.classList.contains('day'), true);
+  assert.equal(docElement.classList.contains('night'), false);
+  assert.equal(animations.length, 2);
+  assert.equal(animations[1].selector, '.theme-icon-sun');
 });
