@@ -107,7 +107,7 @@ function footer(config, rootPrefix, currentPage = '') {
   // 左侧是站点署名（信息），右侧是链接（操作），两种作用分处两端，不再用小标题区分
   const tagline = config.site.tagline ? ` · ${escapeHtml(config.site.tagline)}` : '';
   return `<footer class="footer">
-    <p class="footer-meta">${escapeHtml(config.site.title)}${tagline}</p>
+    <p class="footer-meta"><svg class="footer-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="footer-mark-bg" x="0.75" y="0.75" width="30.5" height="30.5" rx="6"/><path class="footer-mark-culm" d="M18.2 27C17.8 22.8 18 20.5 18.2 19.6M18.4 17.5C18.6 14 18.8 11.4 19 9.8M19.2 7.6C19.5 5.4 19.8 4 20.1 2.8"/><path class="footer-mark-branch" d="M18.3 18.5 12.2 14.8M19.1 8.8 13.6 6.2M18.9 13.4 23.8 10.6"/><path class="footer-mark-leaf" d="M12.2 14.8C10 13.6 7.5 14 5.5 15.8C8 16.4 10.4 16 12.2 14.8Z"/><path class="footer-mark-leaf" d="M13.6 6.2C11.4 5 9 5.3 7.2 7C9.6 7.6 11.8 7.3 13.6 6.2Z"/><path class="footer-mark-leaf" d="M23.8 10.6C25.8 9.2 27.6 9.5 28.8 11.2C26.8 11.8 25.1 11.5 23.8 10.6Z"/></svg><span>${escapeHtml(config.site.title)}${tagline}</span></p>
     <nav class="links-connect" aria-label="页脚链接">
       ${homeLink}
       <a href="${rootPrefix}feed.xml">RSS 订阅</a>

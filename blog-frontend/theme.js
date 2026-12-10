@@ -9,6 +9,9 @@
   const listeners = new Set();
   let currentTheme = null;
   let themeHookUnsubscribe = null;
+  let switchRaf1 = null;
+  let switchRaf2 = null;
+  let switchTimer = null;
 
   function normalizeTheme(mode) {
     return THEMES.includes(mode) ? mode : 'day';
@@ -89,10 +92,41 @@
     target.classList.add(theme);
   }
 
+  function beginThemeSwitch() {
+    const root = document.documentElement;
+    if (!root) return;
+    if (switchRaf1 !== null && typeof global.cancelAnimationFrame === 'function') {
+      global.cancelAnimationFrame(switchRaf1);
+      switchRaf1 = null;
+    }
+    if (switchRaf2 !== null && typeof global.cancelAnimationFrame === 'function') {
+      global.cancelAnimationFrame(switchRaf2);
+      switchRaf2 = null;
+    }
+    if (switchTimer !== null) {
+      global.clearTimeout(switchTimer);
+      switchTimer = null;
+    }
+    root.classList.add('theme-switching');
+    const clearSwitch = () => {
+      switchRaf1 = null;
+      switchRaf2 = null;
+      switchTimer = null;
+      root.classList.remove('theme-switching');
+    };
+    if (typeof global.requestAnimationFrame === 'function') {
+      switchRaf1 = global.requestAnimationFrame(() => {
+        switchRaf1 = null;
+        switchRaf2 = global.requestAnimationFrame(clearSwitch);
+      });
+    } else {
+      switchTimer = global.setTimeout(clearSwitch, 0);
+    }
+  }
+
   function applyTheme(mode, options = {}) {
     const theme = normalizeTheme(mode);
     applyThemeClasses(document.documentElement, theme);
-    applyThemeClasses(document.body, theme);
     if (options.persist !== false) {
       try {
         localStorage.setItem(THEME_KEY, theme);
@@ -105,8 +139,14 @@
   }
 
   function setTheme(nextTheme, options = {}) {
-    const theme = applyTheme(nextTheme, options);
+    const theme = normalizeTheme(nextTheme);
     const previousTheme = currentTheme;
+
+    if (previousTheme && theme !== previousTheme) {
+      beginThemeSwitch();
+    }
+
+    applyTheme(theme, options);
 
     if (theme === previousTheme) {
       return theme;
@@ -157,7 +197,6 @@
   }
 
   function finishBoot() {
-    applyThemeClasses(document.body, getTheme());
     const clearBooting = () => {
       document.documentElement.classList.remove('theme-booting');
     };
